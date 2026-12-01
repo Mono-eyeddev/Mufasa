@@ -116,7 +116,7 @@ export const ChromaGrid = ({
   const rootRef = useRef(null);
   const settingsRef = useRef(null);
   const placeRef = useRef(null);
-  const data = items?.length ? items : DEFAULT_ITEMS;
+  const data = items ?? [];
   settingsRef.current = { damping, fadeOut, spotlight: reveal !== 'card' };
 
   useEffect(() => {

@@ -248,9 +248,9 @@ export function SelectedWork({
 
       return {
         image:
-          cover?.src ??
-          CATEGORY_PLACEHOLDERS[category.slug] ??
-          CATEGORY_PLACEHOLDERS.weddings,
+  cover?.src ||
+  CATEGORY_PLACEHOLDERS[category.slug] ||
+  CATEGORY_PLACEHOLDERS.weddings,
         alt:
           cover?.alt ??
           `${category.title} photography`,
@@ -268,21 +268,29 @@ export function SelectedWork({
 
   /* ───────────────────────── CHROMA GRID ITEMS ───────────────────────── */
 
-  const gridItems =
-    active === "photography"
-      ? photographyItems
-      : filtered.map((project) => ({
-          image: project.cover.src,
-          alt: project.cover.alt,
-          title: project.title,
-          subtitle: `${
-            project.discipline[0]
-              ? DISCIPLINE_LABEL[project.discipline[0]]
-              : "Creative"
-          }${project.year ? ` — ${project.year}` : ""}`,
-          accent: "#F28C28",
-          url: `/work/${project.slug}`,
-        }));
+
+/* ───────────────────────── CHROMA GRID ITEMS ───────────────────────── */
+
+const projectItems = filtered.map((project) => ({
+  image: project.cover.src,
+  alt: project.cover.alt,
+  title: project.title,
+  subtitle: `${
+    project.discipline[0]
+      ? DISCIPLINE_LABEL[project.discipline[0]]
+      : "Creative"
+  }${project.year ? ` — ${project.year}` : ""}`,
+  accent: "#F28C28",
+  url: `/work/${project.slug}`,
+}));
+
+const gridItems =
+  active === "photography"
+    ? photographyItems
+    : active === "all"
+      ? [...photographyItems, ...projectItems]
+      : projectItems;
+
 
   /* ───────────────────────── RENDER ───────────────────────── */
 
