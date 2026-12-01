@@ -5,16 +5,16 @@
 export const siteConfig = {
   /** Legal / personal name */
   name: "Victor Oginga",
-  /** Professional name — always typeset with the (R). */
-  brand: "MUFASA®",
+  /** Professional name: always typeset with the (R). */
+  brand: "OGINGA®",
   /** Professional name without the mark, for the display wordmark. */
-  brandShort: "MUFASA",
+  brandShort: "OGINGA",
   /** Working email — replace with the real inbox before launch. */
-  email: "hello@mufasa.studio",
+  email: "Zakaoginga@gmail.com",
   /** Canonical site URL. Set NEXT_PUBLIC_SITE_URL in production. */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   description:
-    "Victor Oginga, known professionally as MUFASA® — photographer, graphic designer, filmmaker, brand-identity designer and campaign creative director.",
+    "Victor Oginga, known professionally as MUFASA : photographer, graphic designer, filmmaker, brand-identity designer and campaign creative director.",
   /**
    * Availability pill in the header. Driven from config, not hardcoded.
    * Default false until confirmed.
@@ -29,7 +29,20 @@ export const siteConfig = {
   /**
    * Verified social links only. None verified yet — keep empty rather than guessing.
    */
-  socials: [] as { label: string; href: string }[],
+  socials: [
+  {
+    label: "WhatsApp",
+    href: "https://wa.me/254714436683?text=Hi!%20I'd%20like%20to%20know%20more.",
+  },
+  {
+    label: "YouTube",
+    href: "YOUR_YOUTUBE_LINK",
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/ogingamufasa?cnvx=MXNtdzdhcHVtanZhaA==",
+  },
+],
   /** Services offered — factual list, no pricing. */
   services: [
     {

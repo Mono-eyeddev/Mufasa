@@ -4,72 +4,150 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/content/site";
+import CaptureButton from "./capture-button";
 
 const NAV = [
-  { label: "Work", href: "/work" },
+  { label: "Home", href: "/#home", sectionId: "home" },
+  { label: "Work", href: "/#work", sectionId: "work" },
   { label: "Services", href: "/#services", sectionId: "services" },
+  {
+    label: "Behind the Scenes",
+    href: "/#behind-the-scenes",
+    sectionId: "behind-the-scenes",
+  },
   { label: "About", href: "/#about", sectionId: "about" },
+  { label: "Brands", href: "/#brands", sectionId: "brands" },
   { label: "Contact", href: "/#contact", sectionId: "contact" },
 ];
 
+type NavItem = (typeof NAV)[number];
+
 export function SiteHeader() {
   const pathname = usePathname();
+
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const lastY = useRef(0);
 
-  // Hide on scroll down, show on scroll up
+  const lastY = useRef(0);
+  const ticking = useRef(false);
+
+  useEffect(() => {
+    setHidden(false);
+    lastY.current = window.scrollY;
+  }, [pathname]);
+
+  // Header scroll behaviour.
   useEffect(() => {
     const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 24);
+      if (ticking.current) return;
 
-      if (y > lastY.current && y > 120 && !menuOpen) {
-        setHidden(true);
-      } else {
-        setHidden(false);
-      }
+      ticking.current = true;
 
-      lastY.current = y;
+      window.requestAnimationFrame(() => {
+        const currentY = window.scrollY;
+
+        setScrolled(currentY > 24);
+
+        if (menuOpen) {
+          setHidden(false);
+        } else if (currentY > lastY.current && currentY > 120) {
+          setHidden(true);
+        } else {
+          setHidden(false);
+        }
+
+        lastY.current = currentY;
+        ticking.current = false;
+      });
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
+
     return () => window.removeEventListener("scroll", onScroll);
   }, [menuOpen]);
 
-  // Scroll spy for home sections
+  // Track the active homepage section.
   useEffect(() => {
-    if (pathname !== "/") return;
-
-    const ids = NAV.map((n) => n.sectionId).filter(Boolean) as string[];
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) setActiveSection(e.target.id);
-        }
-      },
-      { rootMargin: "-40% 0px -55% 0px" }
-    );
-
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
+    if (pathname !== "/") {
+      setActiveSection(null);
+      return;
     }
 
-    return () => observer.disconnect();
+    let frame = 0;
+
+    const updateActiveSection = () => {
+      if (frame) return;
+
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+
+        const scrollPosition = window.scrollY;
+        const readingPosition =
+          scrollPosition + window.innerHeight * 0.38;
+
+        if (scrollPosition < 80) {
+          setActiveSection("home");
+          return;
+        }
+
+        let currentSection: string | null = null;
+
+        for (const item of NAV) {
+          const section = document.getElementById(item.sectionId);
+
+          if (!section) continue;
+
+          const sectionTop =
+            section.getBoundingClientRect().top + scrollPosition;
+
+          if (sectionTop <= readingPosition) {
+            currentSection = item.sectionId;
+          }
+        }
+
+        const atBottom =
+          window.innerHeight + scrollPosition >=
+          document.documentElement.scrollHeight - 10;
+
+        if (atBottom && document.getElementById("contact")) {
+          currentSection = "contact";
+        }
+
+        if (currentSection) {
+          setActiveSection(currentSection);
+        }
+      });
+    };
+
+    updateActiveSection();
+
+    window.addEventListener("scroll", updateActiveSection, {
+      passive: true,
+    });
+
+    window.addEventListener("resize", updateActiveSection);
+
+    const initialUpdate = window.setTimeout(updateActiveSection, 300);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(initialUpdate);
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+    };
   }, [pathname]);
 
-  const isActive = (item: (typeof NAV)[number]) => {
-    if (item.href === "/work") return pathname.startsWith("/work");
-    if (item.sectionId) {
-      return pathname === "/" && activeSection === item.sectionId;
-    }
-    return false;
+  const isActive = (item: NavItem) => {
+    return pathname === "/" && activeSection === item.sectionId;
   };
 
   return (
@@ -77,11 +155,13 @@ export function SiteHeader() {
       <header
         aria-hidden={hidden && !menuOpen}
         className={`fixed inset-x-0 top-0 z-50 transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${
-          hidden && !menuOpen ? "-translate-y-full" : "translate-y-0"
+          hidden && !menuOpen
+            ? "-translate-y-full"
+            : "translate-y-0"
         }`}
       >
         <div
-          className={`flex h-14 items-center justify-between px-gutter transition-all duration-500 md:h-16 ${
+          className={`flex h-[60px] items-center justify-between px-gutter transition-all duration-500 md:h-16 ${
             scrolled && !menuOpen
               ? "border-b border-[#FD802E]/15 bg-[#233D4C]/90 shadow-[0_8px_30px_rgba(0,0,0,0.2)] backdrop-blur-xl"
               : "bg-transparent"
@@ -90,10 +170,10 @@ export function SiteHeader() {
           {/* Brand */}
           <Link
             href="/"
-            className="font-display text-[22px] leading-none text-paper transition-colors duration-300 hover:text-[#FD802E] md:text-2xl"
-            aria-label="MUFASA® — home"
+            className="font-display text-[20px] leading-none text-paper transition-colors duration-300 hover:text-[#FD802E] md:text-2xl"
+            aria-label="OGINGA®: home"
           >
-            MUFASA
+            OGINGA
             <span className="align-super text-[0.55em] leading-none text-[#FD802E]">
               ®
             </span>
@@ -102,47 +182,55 @@ export function SiteHeader() {
           {/* Desktop navigation */}
           <nav
             aria-label="Primary"
-            className="hidden items-center gap-7 md:flex"
+            className="hidden items-center gap-5 lg:flex xl:gap-7"
           >
-            {NAV.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                aria-current={isActive(item) ? "page" : undefined}
-                className={`mono-label link-underline relative py-2 transition-colors duration-300 ${
-                  isActive(item)
-                    ? "text-[#FD802E]"
-                    : "text-paper/65 hover:text-[#FD802E]"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {NAV.map((item) => {
+              const active = isActive(item);
 
-            {/* Primary CTA */}
-            <Link
-              href="/#contact"
-              className="mono-label rounded-[20px] border border-[#FD802E]/70 bg-[#FD802E] px-4 py-2.5 text-[#080808] transition-all duration-300 hover:border-[#FFC247] hover:bg-[#FFC247] hover:shadow-[0_0_25px_rgba(253,128,46,0.25)]"
-            >
-              Start a project
-            </Link>
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  aria-current={active ? "location" : undefined}
+                  className={`mono-label link-underline relative py-2 transition-colors duration-300 ${
+                    active
+                      ? "text-[#FD802E]"
+                      : "text-paper/60 hover:text-[#FD802E]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+
+            <CaptureButton />
           </nav>
 
-          {/* Mobile menu trigger */}
+          {/* Mobile / tablet menu trigger */}
           <button
             type="button"
-            className="mono-label inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-paper transition-colors duration-300 hover:text-[#FD802E] md:hidden"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-paper/15 bg-paper/[0.04] px-3.5 text-paper transition-all duration-300 hover:border-[#FD802E]/60 hover:bg-[#FD802E]/10 lg:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
+            aria-label="Open navigation menu"
             onClick={() => setMenuOpen(true)}
           >
-            Menu
+            <span className="mono-label text-[10px] tracking-[0.16em] transition-colors group-hover:text-[#FD802E]">
+              MENU
+            </span>
+            <Menu
+              size={17}
+              strokeWidth={1.7}
+              className="transition-colors group-hover:text-[#FD802E]"
+            />
           </button>
         </div>
       </header>
 
       <AnimatePresence>
-        {menuOpen && <MenuOverlay onClose={() => setMenuOpen(false)} />}
+        {menuOpen && (
+          <MenuOverlay onClose={() => setMenuOpen(false)} />
+        )}
       </AnimatePresence>
     </>
   );
@@ -152,52 +240,63 @@ function MenuOverlay({ onClose }: { onClose: () => void }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
 
-  // Scroll lock + ESC + focus trap
   useEffect(() => {
-    const prev = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
+
     document.body.style.overflow = "hidden";
 
-    const first = panelRef.current?.querySelector<HTMLElement>("a, button");
-    first?.focus();
+    const previousFocus = document.activeElement as HTMLElement | null;
 
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
+    const firstElement =
+      panelRef.current?.querySelector<HTMLElement>("a, button");
+
+    firstElement?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
         onClose();
         return;
       }
 
-      if (e.key === "Tab" && panelRef.current) {
-        const focusables = Array.from(
-          panelRef.current.querySelectorAll<HTMLElement>(
-            'a[href], button:not([disabled])'
-          )
-        );
+      if (event.key !== "Tab" || !panelRef.current) return;
 
-        if (focusables.length === 0) return;
+      const focusableElements = Array.from(
+        panelRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled])'
+        )
+      );
 
-        const firstEl = focusables[0];
-        const lastEl = focusables[focusables.length - 1];
+      if (focusableElements.length === 0) return;
 
-        if (e.shiftKey && document.activeElement === firstEl) {
-          e.preventDefault();
-          lastEl.focus();
-        } else if (!e.shiftKey && document.activeElement === lastEl) {
-          e.preventDefault();
-          firstEl.focus();
-        }
+      const first = focusableElements[0];
+      const last = focusableElements[focusableElements.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        document.activeElement === last
+      ) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.body.style.overflow = prev;
-      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus();
     };
   }, [onClose]);
 
-  const items = [...NAV, { label: "Start a project", href: "/#contact" }];
+  const items = [
+    ...NAV,
+    { label: "Start a project", href: "/#contact" },
+  ];
 
   return (
     <motion.div
@@ -205,61 +304,70 @@ function MenuOverlay({ onClose }: { onClose: () => void }) {
       id="mobile-menu"
       role="dialog"
       aria-modal="true"
-      aria-label="Menu"
-      className="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-[#080808] text-paper"
+      aria-label="Navigation menu"
+      className="fixed inset-0 z-[60] flex h-[100dvh] min-h-0 flex-col overflow-x-hidden overflow-y-hidden bg-[#080808] text-paper"
       initial={reduce ? { opacity: 1 } : { opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={reduce ? { opacity: 1 } : { opacity: 0 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: reduce ? 0 : 0.25 }}
     >
-      {/* Petrol blue atmosphere */}
+      {/* Ambient atmosphere */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-[#233D4C]/45 blur-[120px]"
+        className="pointer-events-none absolute -right-32 top-16 h-72 w-72 rounded-full bg-[#233D4C]/40 blur-[100px]"
       />
 
-      {/* Orange ambient glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-40 bottom-20 h-80 w-80 rounded-full bg-[#FD802E]/10 blur-[120px]"
+        className="pointer-events-none absolute -left-32 bottom-24 h-64 w-64 rounded-full bg-[#FD802E]/10 blur-[100px]"
       />
 
-      {/* Mobile header */}
-      <div className="relative z-10 flex h-14 items-center justify-between border-b border-paper/10 px-gutter">
+      {/* Menu header */}
+      <div className="relative z-10 flex h-[60px] shrink-0 items-center justify-between border-b border-paper/10 px-gutter md:h-16">
         <Link
           href="/"
           onClick={onClose}
-          className="font-display text-[22px] leading-none"
+          className="font-display text-[20px] leading-none text-paper"
         >
-          MUFASA
-          <span className="align-super text-[0.55em] text-[#FD802E]">®</span>
+          OGINGA
+          <span className="align-super text-[0.55em] text-[#FD802E]">
+            ®
+          </span>
         </Link>
 
         <button
           type="button"
           onClick={onClose}
-          className="mono-label inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-paper transition-colors hover:text-[#FD802E]"
+          aria-label="Close navigation menu"
+          className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-paper/15 px-3.5 text-paper transition-colors hover:border-[#FD802E]/60 hover:text-[#FD802E]"
         >
-          Close
+          <span className="mono-label text-[10px] tracking-[0.16em]">
+            CLOSE
+          </span>
+          <X size={17} strokeWidth={1.7} />
         </button>
       </div>
 
-      {/* Navigation links */}
+      {/* Navigation */}
       <nav
         aria-label="Mobile"
-        className="relative z-10 mt-10 flex flex-col px-gutter"
+       className="relative z-10 ml-auto mr-0 min-h-0 w-full max-w-2xl flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-gutter pb-8 pt-5 text-right"
       >
-        {items.map((item, i) => (
+        <p className="mono-label mb-3 text-[9px] tracking-[0.22em] text-paper/35">
+          NAVIGATION / 001
+        </p>
+
+        {items.map((item, index) => (
           <motion.div
             key={item.label}
-            initial={reduce ? { y: 0 } : { y: 40, opacity: 0 }}
+            initial={reduce ? { y: 0, opacity: 1 } : { y: 14, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={
               reduce
                 ? { duration: 0 }
                 : {
-                    delay: 0.06 * i + 0.1,
-                    duration: 0.5,
+                    delay: 0.035 * index,
+                    duration: 0.35,
                     ease: [0.2, 0.8, 0.2, 1],
                   }
             }
@@ -267,30 +375,26 @@ function MenuOverlay({ onClose }: { onClose: () => void }) {
             <Link
               href={item.href}
               onClick={onClose}
-              className="group flex min-h-[64px] items-center justify-between border-b border-paper/15 py-3"
+              className="group flex min-h-[51px] flex-row-reverse items-center justify-between gap-4 border-b border-paper/10 py-2.5 text-right transition-colors duration-300 hover:border-[#FD802E]/40"
             >
-              <span className="font-display text-5xl leading-[0.9] text-paper transition-colors duration-300 group-hover:text-[#FD802E]">
+             <span className="min-w-0 break-words font-display text-[clamp(1.35rem,6vw,2.35rem)] leading-tight text-paper transition-colors duration-300 group-hover:text-[#FD802E]">
                 {item.label}
               </span>
 
-              <span className="mono-label text-[#FD802E]/60 transition-colors group-hover:text-[#FD802E]">
-                0{i + 1}
-              </span>
+<span className="flex w-12 shrink-0 items-center justify-end gap-2">
+  <span className="mono-label text-[9px] tracking-[0.12em] text-paper/30 transition-colors group-hover:text-[#FD802E]">
+    {String(index + 1).padStart(2, "0")}
+  </span>
+  <ArrowUpRight
+    size={15}
+    strokeWidth={1.5}
+    className="text-[#FD802E]/50 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#FD802E]"
+  />
+</span>
             </Link>
           </motion.div>
         ))}
       </nav>
-
-      {/* Footer */}
-      <div className="relative z-10 mt-auto border-t border-paper/10 px-gutter pb-10 pt-6">
-        <p className="mono-label text-paper/50">{siteConfig.email}</p>
-
-        {siteConfig.availableForCommissions && (
-          <p className="mono-label mt-2 text-[#FD802E]">
-            ✱ Available for commissions
-          </p>
-        )}
-      </div>
     </motion.div>
   );
 }
