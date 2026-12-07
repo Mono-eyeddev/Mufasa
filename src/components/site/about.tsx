@@ -1,7 +1,5 @@
-
 import Image from "next/image";
 import { siteConfig } from "@/content/site";
-import type { Media } from "@/content/types";
 import { Reveal } from "./reveal";
 import { CropMarks } from "./crop-marks";
 import { RotatingBadge } from "./rotating-badge";
@@ -10,21 +8,45 @@ import DotField from "./DotField";
 const profileDetails = [
   {
     label: "Creative practice",
-    value: "Photography, Graphic Design, Filmmaking",
+    value:
+      "Multimedia Production, Photography, Videography, Editing, Graphic Design",
   },
   {
     label: "Visual direction",
-    value: "Brand Identity, Campaigns, Creative Direction",
+    value: "Brand and Visual Identity, Brand Strategy, Creative Direction",
   },
   {
     label: "Approach",
-    value: "Concept, Direction, Production, Execution",
+    value: "Development, Execution, Delivery, Review",
   },
 ];
 
-export function About({ portrait }: { portrait: Media }) {
+export function About() {
   return (
     <>
+      {/* Animated section lines: light flows downward */}
+      <style>{`
+        .section-line { position: relative; }
+        .section-line::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 0;
+          width: 2px;
+          background:
+            linear-gradient(to bottom, transparent, #FD802E, transparent) 0 0 / 100% 160px repeat-y,
+            rgba(253, 128, 46, 0.25);
+          animation: line-down 2.4s linear infinite;
+        }
+        @keyframes line-down {
+          to { background-position: 0 160px, 0 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .section-line::before { animation: none; background: #FD802E; }
+        }
+      `}</style>
+
       {/* =====================================================
           ABOUT — STICKY PORTRAIT + SCROLLING BIOGRAPHY
       ====================================================== */}
@@ -64,7 +86,6 @@ export function About({ portrait }: { portrait: Media }) {
 
         {/* Main layout */}
         <div className="relative z-10 grid grid-cols-1 items-start gap-12 md:grid-cols-12 md:gap-8">
-
           {/* LEFT COLUMN — STICKY PORTRAIT */}
           <div className="md:col-span-5 md:self-stretch">
             <div className="relative mx-auto w-full max-w-[460px] md:sticky md:top-28">
@@ -86,70 +107,62 @@ export function About({ portrait }: { portrait: Media }) {
                   ( Victor Oginga: MUFASA® )
                 </p>
 
-                <span className="mono-label text-[#FD802E]">
-                  01 / 01
-                </span>
+                <span className="mono-label text-[#FD802E]">01 / 01</span>
               </div>
 
               <p className="mono-label mt-4 text-paper/40">
-                PHOTOGRAPHER · DESIGNER · FILMMAKER
+                MULTIFACETED CREATIVE · BRAND STRATEGIST · FILMMAKER
               </p>
             </div>
           </div>
 
           {/* RIGHT COLUMN — SCROLLING BIOGRAPHY */}
           <div className="min-w-0 md:col-span-7 md:col-start-6">
-
             {/* INTRODUCTION */}
             <Reveal>
-              <p className="mono-label text-paper/50">
-                ( About )
-              </p>
+              <p className="mono-label text-paper/50">( About )</p>
 
               <h2
                 id="about-heading"
                 className="font-display mt-6 w-full text-5xl leading-[0.98] md:text-6xl lg:text-7xl"
               >
-                Hi, I&apos;m Victor.
+                Hi, I&apos;m Oginga Mufasa
                 <span className="text-signal neon-text">.</span>
               </h2>
 
               <p className="mt-6 w-full text-xl leading-relaxed text-paper/90 md:text-2xl">
-                Photographer, graphic designer, filmmaker and creative
-                director. I make visual work that brings ideas to life
-                through images, design and moving pictures.
+                Multi-disciplinary creative, producer, camera operator, editor
+                and creative director. I make clean, emotional media that feels
+                real, intentional, and built to hold up as a time capsule for
+                future audiences.
               </p>
 
-              <div className="mt-8 w-full space-y-5 text-[15px] leading-[1.9] text-paper/70 md:text-[16px]">
+              <div className="mt-10 w-full space-y-5 section-line pl-6 text-[15px] leading-[1.9] text-paper/70 md:text-[16px]">
                 <p>
-                  I move between
-                  different creative disciplines to tell stories,
-                  shape visual identities and create work that
-                  connects with people.
+                  On paper, I have been a multimedia producer, filmmaker,
+                  photographer, videographer, editor, graphic designer, brand
+                  and visual strategist, and small business owner, across
+                  broadcast, film, music, digital, and live production. In
+                  practice, it&apos;s one continuous skill set: development,
+                  execution, delivery, and review.
                 </p>
 
                 <p>
-                  My work spans photography, graphic design, film,
-                  branding and campaign development. Each discipline
-                  offers a different way to communicate, but they
-                  all begin with the same thing: an idea worth
-                  bringing to life.
-                </p>
-
-                <p>
-                  I enjoy the process of taking an idea from its
-                  earliest stages and developing it into something
-                  people can see, experience and remember.
+                  I&apos;ve spent more than a decade on sets, stages, and
+                  storylines: doc crews, corporate sets, wedding aisles, and
+                  small-town events and festivals where music hits all the good
+                  spots. I came up as a photographer and visual artist, spent
+                  years working across the country, and I&apos;m now based in
+                  Nairobi. But it&apos;s safe to say that, as a digital nomad,
+                  I go where the work takes me.
                 </p>
               </div>
             </Reveal>
 
             {/* CREATIVE PHILOSOPHY */}
             <Reveal>
-              <div className="mt-14 border-t border-paper/15 pt-8">
-                <p className="mono-label text-[#FD802E]">
-                  ( How I Think )
-                </p>
+              <div className="mt-16 section-line pl-6">
+                <p className="mono-label text-[#FD802E]">( How I Think )</p>
 
                 <h3 className="font-display mt-5 w-full text-3xl leading-[1.1] md:text-4xl">
                   I think beyond the frame.
@@ -157,24 +170,12 @@ export function About({ portrait }: { portrait: Media }) {
 
                 <div className="mt-6 w-full space-y-5 text-[15px] leading-[1.9] text-paper/70 md:text-[16px]">
                   <p>
-                    Good creative work is more than making something
-                    visually appealing. It is about understanding
-                    what needs to be communicated, who it is for and
-                    how the final work should make someone feel.
-                  </p>
-
-                  <p>
-                    Whether I am behind a camera, working on a
-                    visual identity or developing a film, I pay
-                    attention to the details that bring the bigger
-                    picture together. The composition, the message,
-                    the atmosphere and the feeling all matter.
-                  </p>
-
-                  <p>
-                    I believe in creating with intention, staying
-                    curious and allowing each project to find its
-                    own visual language.
+                    I approach creativity with a holistic mindset,
+                    understanding how every part of a project contributes to
+                    the bigger picture. I recognise the practical realities of
+                    production, value storytelling as the foundation of lasting
+                    creative work, and use data to inform decisions, measure
+                    impact, and continuously improve.
                   </p>
                 </div>
               </div>
@@ -182,10 +183,8 @@ export function About({ portrait }: { portrait: Media }) {
 
             {/* HOW I WORK */}
             <Reveal>
-              <div className="mt-14 border-t border-paper/15 pt-8">
-                <p className="mono-label text-[#FD802E]">
-                  ( How I Work )
-                </p>
+              <div className="mt-16 section-line pl-6">
+                <p className="mono-label text-[#FD802E]">( How I Work )</p>
 
                 <h3 className="font-display mt-5 w-full text-3xl leading-[1.1] md:text-4xl">
                   From the first idea to the final frame.
@@ -193,25 +192,17 @@ export function About({ portrait }: { portrait: Media }) {
 
                 <div className="mt-6 w-full space-y-5 text-[15px] leading-[1.9] text-paper/70 md:text-[16px]">
                   <p>
-                    Every project starts with a conversation and
-                    an understanding of the vision. From there,
-                    I explore the creative direction and work out
-                    how best to translate that vision into a
-                    visual experience.
+                    I&apos;ve led a 10-person music video crew, helped build a
+                    photo studio, built a human resources company&apos;s entire
+                    content system, and delivered work to platforms like
+                    Rolling Stone, Spotify, iTunes, and YouTube.
                   </p>
 
                   <p>
-                    Some ideas call for photography. Others need
-                    design, film or a combination of disciplines.
-                    I approach each brief on its own terms, choosing
-                    the right creative direction for the story
-                    that needs to be told.
-                  </p>
-
-                  <p>
-                    The aim is always to create work that feels
-                    considered, distinctive and true to the
-                    original idea.
+                    My creative interests are gravitating towards musical
+                    narratives, brand identity building, and documentary
+                    stories: authentic, human-centred explorations of people,
+                    culture, and the places that shape them.
                   </p>
                 </div>
               </div>
@@ -219,10 +210,8 @@ export function About({ portrait }: { portrait: Media }) {
 
             {/* PROFILE DETAILS */}
             <Reveal>
-              <div className="mt-14 border-t border-paper/15 pt-8">
-                <p className="mono-label text-paper/45">
-                  ( A Few Details )
-                </p>
+              <div className="mt-16 section-line pl-6">
+                <p className="mono-label text-paper/45">( A Few Details )</p>
 
                 <dl className="mt-7">
                   {profileDetails.map((item) => (
@@ -241,9 +230,7 @@ export function About({ portrait }: { portrait: Media }) {
                   ))}
 
                   <div className="grid grid-cols-[115px_1fr] gap-4 border-b border-paper/10 py-4">
-                    <dt className="mono-label pt-1 text-paper/40">
-                      Based
-                    </dt>
+                    <dt className="mono-label pt-1 text-paper/40">Based</dt>
 
                     <dd className="text-[14px] text-paper/80">
                       {siteConfig.location ?? "Location on request"}
@@ -271,7 +258,7 @@ export function About({ portrait }: { portrait: Media }) {
 
             {/* CONTACT CTA */}
             <Reveal>
-              <div className="mt-14 border-t border-paper/15 pt-8">
+              <div className="mt-16 section-line pl-6">
                 <p className="mono-label text-paper/45">
                   HAVE SOMETHING IN MIND?
                 </p>
@@ -279,6 +266,13 @@ export function About({ portrait }: { portrait: Media }) {
                 <h3 className="font-display mt-5 w-full text-3xl leading-tight md:text-4xl">
                   Let&apos;s make something worth remembering.
                 </h3>
+
+                <p className="mt-6 w-full text-[15px] leading-[1.9] text-paper/70 md:text-[16px]">
+                  I&apos;m always open to meaningful collaborations and
+                  production roles where storytelling and craftsmanship take
+                  centre stage. Together, let&apos;s create work that speaks
+                  softly but stays with people.
+                </p>
 
                 <div className="mt-7">
                   <RotatingBadge targetId="contact" />
@@ -345,17 +339,16 @@ export function About({ portrait }: { portrait: Media }) {
                 className="absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(236,231,220,0.25)_1px,transparent_1px),linear-gradient(90deg,rgba(236,231,220,0.25)_1px,transparent_1px)] [background-size:40px_40px]"
               />
 
-              {/* Play button */}
-            {/* Play button + coming soon */}
-<div className="absolute inset-0 flex flex-col items-center justify-center gap-5">
-  <div className="flex size-16 items-center justify-center rounded-full border border-[#FD802E]/70 text-[#FD802E] transition-all duration-500 group-hover:scale-110 group-hover:bg-[#FD802E]/10 md:size-20">
-    <span className="ml-1 text-2xl">▶</span>
-  </div>
+              {/* Play button + coming soon */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-5">
+                <div className="flex size-16 items-center justify-center rounded-full border border-[#FD802E]/70 text-[#FD802E] transition-all duration-500 group-hover:scale-110 group-hover:bg-[#FD802E]/10 md:size-20">
+                  <span className="ml-1 text-2xl">▶</span>
+                </div>
 
-  <span className="font-mono text-[9px] tracking-[0.3em] text-[#FD802E] md:text-[10px]">
-    REEL COMING SOON
-  </span>
-</div>
+                <span className="font-mono text-[9px] tracking-[0.3em] text-[#FD802E] md:text-[10px]">
+                  REEL COMING SOON
+                </span>
+              </div>
 
               {/* Minimal corner details */}
               <span className="mono-label absolute bottom-4 left-4 text-paper/40">
