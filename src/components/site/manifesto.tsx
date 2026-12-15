@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -7,40 +6,16 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const BG = "#080808";
-const IVORY = "#ECE7DC";
 const ORANGE = "#FD802E";
-const NAVY = "#233D4C";
+const CLOUD = "https://res.cloudinary.com/iqflnx83/image/upload";
 
 const PLACEHOLDERS = [
-  {
-    src: "https://res.cloudinary.com/iqflnx83/image/upload/v1794316885/_MG_1051_result.webp",
-    ratio: "3 / 4",
-    alt: "MUFASA photography",
-  },
-  {
-    src: "https://res.cloudinary.com/iqflnx83/image/upload/f_auto,q_auto/v1794316492/front.png",
-    ratio: "3 / 2",
-    alt: "MUFASA creative work",
-  },
-  {
-    src: "https://res.cloudinary.com/iqflnx83/image/upload//f_auto,q_auto/_MG_7463_result.webp",
-    ratio: "4 / 5",
-    alt: "MUFASA portrait photography",
-  },
-  {
-    src: "https://res.cloudinary.com/iqflnx83/image/upload/f_auto,q_auto/v1794316688/bag.png",
-    ratio: "16 / 10",
-    alt: "MUFASA visual storytelling",
-  },
-  {
-    src: "https://res.cloudinary.com/iqflnx83/image/upload/f_auto,q_auto/v1794316350/REY02379_result.webp",
-    ratio: "3 / 4",
-    alt: "MUFASA photography",
-  },
+  { src: `${CLOUD}/v1794316885/_MG_1051_result.webp`, ratio: "3 / 4", alt: "MUFASA photography" },
+  { src: `${CLOUD}/f_auto,q_auto/v1794316492/front.png`, ratio: "3 / 2", alt: "MUFASA creative work" },
+  { src: `${CLOUD}/f_auto,q_auto/_MG_7463_result.webp`, ratio: "4 / 5", alt: "MUFASA portrait photography" },
+  { src: `${CLOUD}/f_auto,q_auto/v1794316688/bag.png`, ratio: "16 / 10", alt: "MUFASA visual storytelling" },
+  { src: `${CLOUD}/f_auto,q_auto/v1794316350/REY02379_result.webp`, ratio: "3 / 4", alt: "MUFASA photography" },
 ];
-
-
 
 const randomStar = (seed) => {
   const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
@@ -61,7 +36,6 @@ const STARS = [
     const y = 30 + randomStar(i + 501) * 40;
     const size = randomStar(i + 901) > 0.97 ? 2.5 : randomStar(i + 901) > 0.7 ? 1.5 : 1;
     const alpha = 0.35 + randomStar(i + 1201) * 0.65;
-
     return `radial-gradient(${size}px ${size}px at ${x.toFixed(2)}% ${y.toFixed(2)}%, rgba(236,231,220,${alpha.toFixed(2)}) 50%, transparent 100%)`;
   }),
 
@@ -71,7 +45,6 @@ const STARS = [
     const y = randomStar(i + 2501) * 100;
     const size = randomStar(i + 3001) > 0.985 ? 2.5 : randomStar(i + 3001) > 0.75 ? 1.5 : 1;
     const alpha = 0.3 + randomStar(i + 3501) * 0.7;
-
     return `radial-gradient(${size}px ${size}px at ${x.toFixed(2)}% ${y.toFixed(2)}%, rgba(236,231,220,${alpha.toFixed(2)}) 50%, transparent 100%)`;
   }),
 
@@ -81,8 +54,6 @@ const STARS = [
   "radial-gradient(3px 3px at 72% 19%, #FFFFFF 50%, transparent 100%)",
   "radial-gradient(3px 3px at 88% 54%, #FFFFFF 50%, transparent 100%)",
 ].join(",");
-
-
 
 const METEORS = [
   ["8%", "-4%", "0s"],
@@ -95,69 +66,32 @@ export function Manifesto({ lenses = [], frames }) {
   const track = useRef(null);
 
   const items = frames?.length ? frames : PLACEHOLDERS;
-  const loop = [...items, ...items];
+  // Each half is wider than the screen, and the two halves are identical
+  const half = [...items, ...items];
+  const loop = [...half, ...half];
 
   useEffect(() => {
     const rootElement = root.current;
     const trackElement = track.current;
-
     if (!rootElement || !trackElement) return;
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // Main typography entrance
-        gsap.from(".manifesto-mask", {
-          yPercent: 110,
-          duration: 1.1,
-          ease: "power4.out",
-          stagger: 0.08,
-        });
-
-        gsap.from(".manifesto-fade", {
-          opacity: 0,
-          y: 16,
-          duration: 0.8,
-          delay: 0.6,
-          stagger: 0.1,
-          ease: "power2.out",
-        });
-
-        gsap.from(".manifesto-strip", {
-          opacity: 0,
-          scale: 0.92,
-          duration: 1.4,
-          ease: "power3.out",
-        });
+        gsap.from(".manifesto-mask", { yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.08 });
+        gsap.from(".manifesto-fade", { opacity: 0, y: 16, duration: 0.8, delay: 0.6, stagger: 0.1, ease: "power2.out" });
+        // Buttons slide up without fading, so they are always solid
+        gsap.from(".manifesto-cta", { y: 16, duration: 0.8, delay: 0.6, ease: "power2.out" });
+        gsap.from(".manifesto-strip", { opacity: 0, scale: 0.92, duration: 1.4, ease: "power3.out" });
 
         // Seamless infinite photo strip
-        gsap.to(trackElement, {
-          xPercent: -50,
-          duration: 50,
-          ease: "none",
-          repeat: -1,
-        });
+        gsap.to(trackElement, { xPercent: -50, duration: 100, ease: "none", repeat: -1 });
 
-        // Scroll interaction
-        gsap.timeline({
-          scrollTrigger: {
-            trigger: rootElement,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        })
-          .to(".manifesto-copy", {
-            scale: 0.82,
-            opacity: 0,
-            y: -40,
-            ease: "none",
-          }, 0)
-          .to(".manifesto-strip", {
-            y: 90,
-            ease: "none",
-          }, 0);
+        gsap
+          .timeline({ scrollTrigger: { trigger: rootElement, start: "top top", end: "bottom top", scrub: true } })
+          .to(".manifesto-copy", { scale: 0.82, opacity: 0, y: -40, ease: "none" }, 0)
+          .to(".manifesto-strip", { y: 90, ease: "none" }, 0);
       });
 
       return () => mm.revert();
@@ -175,43 +109,25 @@ export function Manifesto({ lenses = [], frames }) {
     >
       <style>{`
         @keyframes manifesto-meteor {
-          0% {
-            transform: translate(0, 0) rotate(22deg);
-            opacity: 0;
-          }
-          8% {
-            opacity: 1;
-          }
-          100% {
-            transform: translate(640px, 260px) rotate(22deg);
-            opacity: 0;
-          }
+          0% { transform: translate(0, 0) rotate(22deg); opacity: 0; }
+          8% { opacity: 1; }
+          100% { transform: translate(640px, 260px) rotate(22deg); opacity: 0; }
         }
-
         @keyframes manifesto-scroll-dot {
           0% { transform: translateY(-100%); }
           100% { transform: translateY(240%); }
         }
-
         @media (prefers-reduced-motion: reduce) {
-          .manifesto-meteor,
-          .manifesto-scroll-dot {
-            animation: none !important;
-          }
+          .manifesto-meteor, .manifesto-scroll-dot { animation: none !important; }
         }
       `}</style>
 
       {/* Starfield */}
       <div
-  aria-hidden="true"
-  className="pointer-events-none absolute inset-0"
-  style={{
-    backgroundColor: "#080808",
-    backgroundImage: STARS,
-    backgroundSize: "100% 100%",
-    opacity: 1,
-  }}
-/>
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{ backgroundColor: "#080808", backgroundImage: STARS, backgroundSize: "100% 100%" }}
+      />
 
       {/* Meteors */}
       {METEORS.map(([left, top, delay], i) => (
@@ -219,12 +135,7 @@ export function Manifesto({ lenses = [], frames }) {
           key={i}
           aria-hidden="true"
           className="manifesto-meteor pointer-events-none absolute h-px w-24 bg-gradient-to-r from-transparent to-[#ECE7DC]/70"
-          style={{
-            left,
-            top,
-            animation: `manifesto-meteor 9s linear ${delay} infinite`,
-            opacity: 0,
-          }}
+          style={{ left, top, animation: `manifesto-meteor 9s linear ${delay} infinite`, opacity: 0 }}
         />
       ))}
 
@@ -234,37 +145,24 @@ export function Manifesto({ lenses = [], frames }) {
         className="manifesto-strip absolute left-[-20%] top-1/2 w-[140%] -translate-y-1/2"
         style={{ rotate: "-12deg" }}
       >
-        <ul
-          ref={track}
-          className="flex w-max items-center gap-5"
-        >
+        {/* Spacing is on each photo (not a flex gap) so the loop has no jump */}
+        <ul ref={track} className="flex w-max items-center">
           {loop.map((frame, i) => (
             <li
               key={i}
-              className="shrink-0 overflow-hidden rounded-2xl border border-[#ECE7DC]/10 bg-[#233D4C]"
+              className="mr-5 shrink-0 overflow-hidden rounded-2xl border border-[#ECE7DC]/10 bg-[#233D4C]"
               style={{
                 height: "clamp(180px, 34vh, 340px)",
                 aspectRatio: frame.ratio || `${frame.width}/${frame.height}`,
               }}
             >
               {frame.src ? (
-                <div className="h-full w-full bg-[#233D4C]">
-                  <img
-                    src={frame.src}
-                    alt={frame.alt || ""}
-                    loading={i < 3 ? "eager" : "lazy"}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
+                <img src={frame.src} alt="" loading="eager" className="h-full w-full object-cover" />
               ) : (
                 <div className="grid h-full w-full place-items-center p-4 text-center">
                   <div>
-                    <span className="mb-3 block font-mono text-[10px] tracking-[0.25em] text-[#FD802E]">
-                      OGINGA®
-                    </span>
-                    <span className="font-mono text-xs tracking-widest text-[#ECE7DC]/40">
-                      {frame.label}
-                    </span>
+                    <span className="mb-3 block font-mono text-[10px] tracking-[0.25em] text-[#FD802E]">OGINGA®</span>
+                    <span className="font-mono text-xs tracking-widest text-[#ECE7DC]/40">{frame.label}</span>
                   </div>
                 </div>
               )}
@@ -283,9 +181,7 @@ export function Manifesto({ lenses = [], frames }) {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-[78%] left-1/2 h-full w-[170%] -translate-x-1/2 rounded-[100%] bg-[#080808]"
-        style={{
-          boxShadow: `inset 0 2px 24px ${ORANGE}, 0 -10px 70px 2px rgba(253,128,46,.35)`,
-        }}
+        style={{ boxShadow: `inset 0 2px 24px ${ORANGE}, 0 -10px 70px 2px rgba(253,128,46,.35)` }}
       />
 
       {/* Horizon glow */}
@@ -295,47 +191,45 @@ export function Manifesto({ lenses = [], frames }) {
         style={{ background: `${ORANGE}30` }}
       />
 
-      {/* Main copy */}
-      <div className="manifesto-copy relative z-10 flex flex-col items-center px-5 text-center mix-blend-difference">
+      {/* No z-index here, so the name can still blend with the photos */}
+      <div className="relative flex w-full flex-col items-center px-2 text-center md:px-5">
+        <div className="manifesto-copy relative flex flex-col items-center mix-blend-difference">
+          <p className="manifesto-fade mb-6 text-xs uppercase tracking-[0.3em]">
+            Welcome to my world
+          </p>
 
-        <p className="manifesto-fade mb-6 text-xs tracking-[0.3em]">
-          Photographer, designer, filmmaker
-        </p>
+          <p className="mb-4 overflow-hidden">
+            <span className="manifesto-mask inline-block pl-[0.5em] text-[clamp(1rem,2.6vw,2.25rem)] font-light tracking-[0.5em]">
+              Victor Oginga
+            </span>
+          </p>
 
-        <p className="mb-4 overflow-hidden">
-          <span className="manifesto-mask inline-block pl-[0.5em] text-[clamp(1rem,2.6vw,2.25rem)] font-light tracking-[0.5em]">
-            Victor Oginga
-          </span>
-        </p>
+          <h1
+            className="overflow-hidden whitespace-nowrap pb-[0.06em] font-display text-[27vw] font-bold leading-[0.85] tracking-tight md:text-[clamp(10rem,22vw,20rem)]"
+            aria-label="MUFASA"
+          >
+            <span aria-hidden="true" className="inline-block">
+              {"MUFASA".split("").map((character, i) => (
+                <span key={i} className="manifesto-mask inline-block">
+                  {character}
+                </span>
+              ))}
+              <sup className="ml-1 align-top text-[0.1em] md:ml-2">®</sup>
+            </span>
+          </h1>
+        </div>
 
-        <h1
-          className="overflow-hidden pb-[0.06em] font-display text-[clamp(4.5rem,22vw,20rem)] font-bold leading-[0.85] tracking-tight"
-          aria-label="MUFASA"
-        >
-          <span aria-hidden="true" className="inline-block">
-            {"MUFASA".split("").map((character, i) => (
-              <span
-                key={i}
-                className="manifesto-mask inline-block"
-              >
-                {character}
-              </span>
-            ))}
-            <sup className="ml-2 align-top text-[0.1em]">®</sup>
-          </span>
-        </h1>
-
-        <div className="manifesto-fade mt-10 flex flex-wrap justify-center gap-4 mix-blend-normal">
+        {/* Outside the blended block, so the buttons keep their true colours */}
+        <div className="manifesto-cta relative z-10 mt-10 flex flex-wrap justify-center gap-4">
           <a
             href="#work"
             className="rounded-full bg-[#FD802E] px-7 py-3 font-medium text-[#080808] transition-colors duration-300 hover:bg-[#FFC247]"
           >
             Explore work
           </a>
-
           <a
             href="#contact"
-            className="rounded-full border border-[#ECE7DC]/40 px-7 py-3 text-[#ECE7DC] transition-colors duration-300 hover:border-[#FD802E] hover:text-[#FD802E]"
+            className="rounded-full border border-[#ECE7DC]/40 bg-[#080808]/60 px-7 py-3 text-[#ECE7DC] transition-colors duration-300 hover:border-[#FD802E] hover:text-[#FD802E]"
           >
             Start a project
           </a>
@@ -347,9 +241,7 @@ export function Manifesto({ lenses = [], frames }) {
         <span className="relative block h-9 w-px overflow-hidden bg-[#ECE7DC]/20">
           <span
             className="manifesto-scroll-dot absolute inset-x-0 top-0 h-3 bg-[#FD802E]"
-            style={{
-              animation: "manifesto-scroll-dot 1.8s ease-in-out infinite",
-            }}
+            style={{ animation: "manifesto-scroll-dot 1.8s ease-in-out infinite" }}
           />
         </span>
         Scroll

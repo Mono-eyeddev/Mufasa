@@ -11,6 +11,8 @@ import { Contact } from "@/components/site/contact";
 import Footer from "@/components/site/footer";
 import { BehindTheScenes } from "@/components/site/behind-the-scenes";
 import { Brands } from "@/components/site/Brand";
+import { FilmReel } from "@/components/site/film-reel";
+import { film } from "@/content/film";
 
 export const metadata: Metadata = {
   title: "OGINGA® : Photography · Design · Videography",
@@ -57,15 +59,29 @@ export default async function HomePage({
   searchParams: Promise<{ discipline?: string }>;
 }) {
   const { discipline } = await searchParams;
+ const films = film.categories.flatMap((category) => {
+  const cover = category.cover ?? category.images[0];
 
+  if (!cover) return [];
+
+  return [
+    {
+      title: category.title,
+      cover,
+      discipline: "Videography",
+      role: category.description ?? category.title,
+    },
+  ];
+});
   return (
     <>
       <Hero />
       <Manifesto />
       <Showreel />
       <About />
-      <SelectedWork initialDiscipline={discipline ?? null} />
-      <Services rows={serviceRows} />
+     <SelectedWork initialDiscipline={discipline ?? null} />
+<FilmReel films={films} />
+<Services rows={serviceRows} />
       <BehindTheScenes />
       <Brands />
       <Contact

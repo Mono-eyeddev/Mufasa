@@ -1,12 +1,20 @@
+
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import type { Media, Project } from "@/content/types";
+import type { Media } from "@/content/content-types";
 import { Reveal } from "./reveal";
 import { Lightbox, ContactSheetFrame } from "./lightbox";
+
+type PassageFilm = {
+  title: string;
+  cover: Media;
+  discipline?: string;
+  role?: string;
+};
 
 /* ───────────────────────── tokens ───────────────────────── */
 
@@ -184,7 +192,7 @@ export function PassageGallery({
   id = "passage",
   tone = "dark",
 }: {
-  films: Project[];
+  films: PassageFilm[];
   id?: string;
   tone?: "dark" | "light";
 }) {
@@ -655,7 +663,7 @@ export function PassageGallery({
                           alt={film.cover.alt}
                           fill
                           sizes="(max-width: 768px) 40vw, 24vw"
-                          quality={70}
+                          quality={75}
                           className="object-cover"
                           placeholder={
                             film.cover.blurDataURL
@@ -702,10 +710,7 @@ export function PassageGallery({
               ease: "easeOut",
             }}
           >
-            <p className="mono-label text-[10px] tracking-[0.3em] opacity-60">
-              03 — MOVING IMAGE
-            </p>
-
+            
             <h2 className="font-display mt-3 text-[clamp(2.5rem,7vw,6rem)] font-bold leading-[0.9] tracking-tight">
               Passage<span style={{ color: ORANGE }}>.</span>
             </h2>
@@ -802,7 +807,7 @@ export function PassageGallery({
 export function FilmReel({
   films,
 }: {
-  films: Project[];
+  films: PassageFilm[];
 }) {
   return (
     <PassageGallery

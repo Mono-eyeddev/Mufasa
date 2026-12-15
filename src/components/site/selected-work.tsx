@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-
+import { AnimatedHeading } from "@/components/site/animated-heading";
 import StarBorder from "./StarBorder";
 import ChromaGrid from "./ChromaGrid";
 import { Reveal } from "./reveal";
@@ -46,6 +46,10 @@ type CategorySource = {
 };
 
 type DisciplineCounts = Record<Discipline, number>;
+
+/* ───────────────────────── DISPLAY SETTINGS ───────────────────────── */
+
+const INITIAL_VISIBLE_ITEMS = 6;
 
 /* ───────────────────────── SVG HELPERS ───────────────────────── */
 
@@ -116,7 +120,6 @@ function createGraphicDesignPlaceholder(
   const label = escapeSvgText(title.toUpperCase());
 
   const layouts = [
-    // 01 — Poster composition
     `
       <circle cx="590" cy="250" r="175" fill="#F28C28"/>
       <circle cx="590" cy="250" r="115" fill="#233D4C"/>
@@ -134,7 +137,6 @@ function createGraphicDesignPlaceholder(
         letter-spacing="8">IN MOTION</text>
     `,
 
-    // 02 — Editorial composition
     `
       <rect x="65" y="70" width="300" height="430" fill="#ECE7DC"/>
       <rect x="385" y="70" width="350" height="430" fill="#F28C28"/>
@@ -157,7 +159,6 @@ function createGraphicDesignPlaceholder(
       <circle cx="575" cy="285" r="100" fill="#233D4C"/>
     `,
 
-    // 03 — Social media composition
     `
       <rect x="90" y="70" width="620" height="420"
         rx="12" fill="#F28C28"/>
@@ -180,7 +181,6 @@ function createGraphicDesignPlaceholder(
         stroke="#F28C28" stroke-width="5"/>
     `,
 
-    // 04 — Album artwork composition
     `
       <rect x="120" y="45" width="460" height="460" fill="#233D4C"/>
 
@@ -203,7 +203,6 @@ function createGraphicDesignPlaceholder(
         fill="#ECE7DC" font-size="22">IDENTITY</text>
     `,
 
-    // 05 — Packaging composition
     `
       <path d="M180 175L410 75L650 175L410 280Z" fill="#ECE7DC"/>
       <path d="M180 175V410L410 510V280Z" fill="#F28C28"/>
@@ -226,7 +225,6 @@ function createGraphicDesignPlaceholder(
 
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
-
       <defs>
         <pattern id="grid" width="30" height="30"
           patternUnits="userSpaceOnUse">
@@ -258,7 +256,6 @@ function createGraphicDesignPlaceholder(
         font-size="17"
         font-family="Arial"
         letter-spacing="2">${label}</text>
-
     </svg>
   `;
 
@@ -453,6 +450,8 @@ export function SelectedWork({
       : "all"
   );
 
+  const [showAll, setShowAll] = useState(false);
+
   const [cursor, setCursor] = useState<{
     x: number;
     y: number;
@@ -466,6 +465,7 @@ export function SelectedWork({
 
   const change = (discipline: Discipline | "all") => {
     setActive(discipline);
+    setShowAll(false);
 
     const url = new URL(window.location.href);
 
@@ -536,8 +536,14 @@ export function SelectedWork({
     return categoryItemsByDiscipline[active];
   }, [active]);
 
-  const archiveHref =
-    active === "all" ? "/photography" : `/${active}`;
+  const visibleItems =
+    active === "all" && !showAll
+      ? gridItems.slice(0, INITIAL_VISIBLE_ITEMS)
+      : gridItems;
+
+  const hasMoreItems =
+    active === "all" &&
+    gridItems.length > INITIAL_VISIBLE_ITEMS;
 
   /* ───────────────────────── RENDER ───────────────────────── */
 
@@ -558,21 +564,12 @@ export function SelectedWork({
             id="work-heading"
             className="font-display mt-6 text-6xl md:text-7xl"
           >
-            The work
+            The{" "}
+            <AnimatedHeading as="span" className="inline-flex">
+              work
+            </AnimatedHeading>
             <span className="text-signal neon-text">.</span>
           </h2>
-        </Reveal>
-
-        <Reveal delay={0.08}>
-          <Link
-            href={archiveHref}
-            className="
-              mono-label link-underline-accent
-              link-underline-neon text-paper
-            "
-          >
-            Full archive →
-          </Link>
         </Reveal>
       </div>
 
@@ -586,24 +583,97 @@ export function SelectedWork({
       </Reveal>
 
       {gridItems.length > 0 ? (
-        <ChromaGrid
-          items={gridItems}
-          columns={3}
-          minCardWidth={180}
-          gap={24}
-          radius={260}
-          softness={0.65}
-          damping={0.45}
-          grayscale={1}
-          dim={0.08}
-          glow={0.5}
-          borderGlow={1}
-          aspectRatio="4 / 3"
-          cardRadius={2}
-          showInfo
-          theme="dark"
-          className="mt-12"
-        />
+        <>
+          {/* GRID + BOTTOM FADE */}
+
+          <div className="relative mt-12">
+            <ChromaGrid
+              items={visibleItems}
+              columns={3}
+              minCardWidth={180}
+              gap={24}
+              radius={260}
+              softness={0.65}
+              damping={0.45}
+              grayscale={1}
+              dim={0.08}
+              glow={0.5}
+              borderGlow={1}
+              aspectRatio="4 / 3"
+              cardRadius={2}
+              showInfo
+              theme="dark"
+              className=""
+            />
+
+            {/* GRADUAL BOTTOM FADE */}
+
+            {hasMoreItems && !showAll && (
+              <div
+                aria-hidden="true"
+                className="
+                  pointer-events-none absolute
+                  inset-x-0 bottom-0 z-10
+                  h-36
+                  bg-gradient-to-b
+                  from-transparent
+                  via-[#080808]/75
+                  to-[#080808]
+                "
+              />
+            )}
+          </div>
+
+          {/* SHOW MORE / SHOW LESS */}
+
+          {hasMoreItems && (
+            <Reveal delay={0.08}>
+              <div className="mt-10 flex justify-center">
+                <StarBorder
+                  color="#F28C28"
+                  trailColor="#F28C28"
+                  duration={4}
+                  direction="clockwise"
+                  stars={1}
+                  trailLength={0.3}
+                  thickness={1}
+                  radius={20}
+                  glow={0.6}
+                  sparkle={false}
+                  hover="lap"
+                  clickPulse
+                  theme="dark"
+                  backgroundColor="#080808"
+                  textColor="#ECE7DC"
+                  borderColor="#233D4C"
+                  className="
+                    mono-label min-h-[42px]
+                    min-w-[160px] px-6 py-3
+                    text-[10px] tracking-[0.2em]
+                    transition-colors
+                  "
+                  onClick={() => setShowAll((previous) => !previous)}
+                  aria-expanded={showAll}
+                >
+                  <span className="flex items-center justify-center gap-3">
+                    {showAll ? "SHOW LESS" : "SHOW MORE"}
+
+                    <span
+                      aria-hidden="true"
+                      className={`
+                        inline-block text-[#F28C28]
+                        transition-transform duration-300
+                        ${showAll ? "rotate-180" : ""}
+                      `}
+                    >
+                      ↓
+                    </span>
+                  </span>
+                </StarBorder>
+              </div>
+            </Reveal>
+          )}
+        </>
       ) : (
         <div
           className="

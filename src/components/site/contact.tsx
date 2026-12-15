@@ -8,6 +8,7 @@ import { z } from "zod";
 import { siteConfig } from "@/content/site";
 import { Reveal } from "./reveal";
 import ElectricBorder from "./ElectricBorder";
+import { AnimatedHeading } from "@/components/site/animated-heading";
 
 const schema = z.object({
   name: z.string().min(2, "Add your name."),
@@ -357,15 +358,23 @@ export function Contact({ providerConfigured }: { providerConfigured: boolean })
         {/* Opening headline and introduction */}
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-end">
           <h2
-            id="contact-heading"
-            className="font-display text-[clamp(3.2rem,8vw,7rem)] leading-[0.92] tracking-[-0.055em] md:col-span-9"
-            aria-label="Start a project."
-          >
-            <MaskLine reduce={reduce}>Start a</MaskLine>
-            <MaskLine reduce={reduce} delay={0.12} className="md:pl-[11vw]">
-              project<span className="text-signal neon-text">.</span>
-            </MaskLine>
-          </h2>
+  id="contact-heading"
+  className="font-display text-[clamp(3.2rem,8vw,7rem)] leading-[0.92] tracking-[-0.055em] md:col-span-9"
+  aria-label="Start a project."
+>
+  <MaskLine reduce={reduce}>Start a</MaskLine>
+
+  <MaskLine
+    reduce={reduce}
+    delay={0.12}
+    className="md:pl-[11vw]"
+  >
+    <AnimatedHeading as="span" className="inline-flex">
+      project
+    </AnimatedHeading>
+    <span className="text-signal neon-text">.</span>
+  </MaskLine>
+</h2>
 
           <Reveal delay={0.25} className="md:col-span-3 md:pb-3">
             <p className="max-w-[32ch] text-sm leading-[1.8] text-paper/65 md:text-[15px]">
@@ -442,6 +451,7 @@ export function Contact({ providerConfigured }: { providerConfigured: boolean })
                     </li>
                   ))}
                 </ul>
+                
               </div>
             )}
           </Reveal>

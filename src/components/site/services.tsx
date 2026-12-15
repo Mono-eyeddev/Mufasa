@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Media } from "@/content/types";
 import { Reveal } from "./reveal";
 import { CropMarks } from "./crop-marks";
+import { AnimatedHeading } from "@/components/site/animated-heading";
 
 interface ServiceThumb {
   media: Media;
@@ -84,9 +85,16 @@ export function Services({ rows }: { rows: ServiceRow[] }) {
 
       <Reveal>
         <p className="mono-label text-paper/50">( Services )</p>
-        <h2 id="services-heading" className="font-display mt-3 text-5xl leading-[0.98] md:text-6xl lg:text-7xl">
-          What I do<span className="text-signal neon-text">.</span>
-        </h2>
+       <h2
+  id="services-heading"
+  className="font-display mt-3 text-5xl leading-[0.98] md:text-6xl lg:text-7xl"
+>
+  What I{" "}
+  <AnimatedHeading as="span" className="inline-flex">
+    do
+  </AnimatedHeading>
+  <span className="text-signal neon-text">.</span>
+</h2>
       </Reveal>
 
       <div className="mt-8 md:mt-10">

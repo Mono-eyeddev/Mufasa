@@ -19,6 +19,7 @@ import {
   Youtube,
   MessageCircle,
   ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 import { siteConfig } from "@/content/site";
@@ -254,10 +255,12 @@ export function StickyContact() {
     setDismissed(true);
   };
 
+  
   return (
     <AnimatePresence>
       {!dismissed && (
         <motion.div
+          key="sticky-contact"
           data-sticky-contact
           initial={false}
           animate={{ x: 0, opacity: 1 }}
@@ -272,19 +275,14 @@ export function StickyContact() {
           className="fixed left-0 top-1/2 z-[80] -translate-y-1/2"
         >
           <div className="relative flex items-center">
-
             {/* Expanded contact panel */}
 
             <AnimatePresence initial={false}>
               {open && (
                 <motion.div
-                  initial={
-                    reduceMotion ? false : { x: -24, opacity: 0 }
-                  }
+                  initial={reduceMotion ? false : { x: -24, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
-                  exit={
-                    reduceMotion ? undefined : { x: -24, opacity: 0 }
-                  }
+                  exit={reduceMotion ? undefined : { x: -24, opacity: 0 }}
                   transition={{
                     duration: 0.35,
                     ease: [0.22, 1, 0.36, 1],
@@ -299,8 +297,6 @@ export function StickyContact() {
                     backdrop-blur-xl
                   "
                 >
-                  {/* Panel heading */}
-
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[10px] tracking-[0.25em] text-[#FD802E]">
                       GET IN TOUCH
@@ -315,8 +311,6 @@ export function StickyContact() {
                       <X size={16} />
                     </button>
                   </div>
-
-                  {/* Email */}
 
                   <a
                     href={`mailto:${siteConfig.email}`}
@@ -337,8 +331,6 @@ export function StickyContact() {
                       className="transition-transform group-hover:translate-x-1"
                     />
                   </a>
-
-                  {/* Social links */}
 
                   {siteConfig.socials.map((social) => {
                     const Icon =
@@ -374,12 +366,9 @@ export function StickyContact() {
               )}
             </AnimatePresence>
 
-            {/* Sticky trigger + dismiss arrow */}
+            {/* Original sticky contact trigger */}
 
             <div className="relative z-10">
-
-              {/* Original CONTACT button — styling unchanged */}
-
               <button
                 type="button"
                 onClick={() => setOpen((value) => !value)}
@@ -406,8 +395,6 @@ export function StickyContact() {
                   focus-visible:shadow-[0_0_8px_rgba(253,128,46,0.4),0_0_22px_rgba(253,128,46,0.2),0_10px_25px_rgba(0,0,0,0.4)]
                 "
               >
-                {/* Travelling border light */}
-
                 {!reduceMotion && (
                   <motion.span
                     aria-hidden="true"
@@ -447,46 +434,22 @@ export function StickyContact() {
                         <path d={ALMOND} />
                       </clipPath>
 
-                      <radialGradient
-                        id={ids.sclera}
-                        cx="48%"
-                        cy="40%"
-                        r="70%"
-                      >
+                      <radialGradient id={ids.sclera} cx="48%" cy="40%" r="70%">
                         <stop offset="0%" stopColor="#ffffff" />
                         <stop offset="65%" stopColor="#ebe6dc" />
                         <stop offset="100%" stopColor="#a9a398" />
                       </radialGradient>
 
-                      <radialGradient
-                        id={ids.iris}
-                        cx="38%"
-                        cy="32%"
-                        r="75%"
-                      >
+                      <radialGradient id={ids.iris} cx="38%" cy="32%" r="75%">
                         <stop offset="0%" stopColor="#ffd18b" />
                         <stop offset="35%" stopColor="#FD802E" />
                         <stop offset="75%" stopColor="#8d3510" />
                         <stop offset="100%" stopColor="#321509" />
                       </radialGradient>
 
-                      <linearGradient
-                        id={ids.shade}
-                        x1="0"
-                        y1="0"
-                        x2="0"
-                        y2="1"
-                      >
-                        <stop
-                          offset="0%"
-                          stopColor="#000"
-                          stopOpacity="0.38"
-                        />
-                        <stop
-                          offset="45%"
-                          stopColor="#000"
-                          stopOpacity="0"
-                        />
+                      <linearGradient id={ids.shade} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#000" stopOpacity="0.38" />
+                        <stop offset="45%" stopColor="#000" stopOpacity="0" />
                       </linearGradient>
                     </defs>
 
@@ -497,13 +460,7 @@ export function StickyContact() {
                         originY: "50%",
                       }}
                     >
-                      <rect
-                        x="0"
-                        y="0"
-                        width={EYE_W}
-                        height={EYE_H}
-                        fill="none"
-                      />
+                      <rect x="0" y="0" width={EYE_W} height={EYE_H} fill="none" />
 
                       <g clipPath={`url(#${ids.clip})`}>
                         <rect
@@ -515,12 +472,7 @@ export function StickyContact() {
                         />
 
                         <motion.g style={{ x: irisX, y: irisY }}>
-                          <circle
-                            cx="16"
-                            cy="10"
-                            r="5.4"
-                            fill={`url(#${ids.iris})`}
-                          />
+                          <circle cx="16" cy="10" r="5.4" fill={`url(#${ids.iris})`} />
 
                           <circle
                             cx="16"
@@ -537,32 +489,14 @@ export function StickyContact() {
                             cy="10"
                             fill="#080808"
                             initial={false}
-                            animate={{
-                              r: hovered || open ? 3.1 : 2.6,
-                            }}
-                            transition={{
-                              duration: 0.25,
-                              ease: "easeOut",
-                            }}
+                            animate={{ r: hovered || open ? 3.1 : 2.6 }}
+                            transition={{ duration: 0.25, ease: "easeOut" }}
                           />
                         </motion.g>
 
                         <motion.g style={{ x: glintX, y: glintY }}>
-                          <circle
-                            cx="13.6"
-                            cy="7.6"
-                            r="1.5"
-                            fill="#fff"
-                            fillOpacity="0.95"
-                          />
-
-                          <circle
-                            cx="18.6"
-                            cy="12.6"
-                            r="0.75"
-                            fill="#fff"
-                            fillOpacity="0.6"
-                          />
+                          <circle cx="13.6" cy="7.6" r="1.5" fill="#fff" fillOpacity="0.95" />
+                          <circle cx="18.6" cy="12.6" r="0.75" fill="#fff" fillOpacity="0.6" />
                         </motion.g>
 
                         <rect
@@ -599,7 +533,7 @@ export function StickyContact() {
                 </motion.span>
               </button>
 
-              {/* Separate dismiss control, attached to the original button */}
+              {/* Hide contact shortcut */}
 
               <button
                 type="button"
@@ -636,10 +570,41 @@ export function StickyContact() {
                   <ChevronLeft size={14} />
                 </motion.span>
               </button>
-
             </div>
           </div>
         </motion.div>
+      )}
+
+      {/* Reopen contact shortcut */}
+
+      {dismissed && (
+        <motion.button
+          key="restore-contact"
+          type="button"
+          initial={reduceMotion ? false : { x: -24, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          exit={reduceMotion ? undefined : { x: -24, opacity: 0 }}
+          transition={{
+            duration: 0.35,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          onClick={() => setDismissed(false)}
+          aria-label="Restore contact shortcut"
+          title="Show contact shortcut"
+          className="
+  fixed left-0 top-1/2 z-[80]
+  flex h-6 w-5 -translate-y-1/2
+  items-center justify-center
+  rounded-r-sm
+  border border-l-0 border-[#FD802E]/30
+  bg-[#080808]/80
+  text-[#ECE7DC]/60
+  transition-colors
+  hover:text-[#FD802E]
+"
+        >
+          <ChevronRight size={19} />
+        </motion.button>
       )}
     </AnimatePresence>
   );

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { Reveal } from "./reveal";
 import LogoLoop from "./LogoLoop";
+import { AnimatedHeading } from "./animated-heading"; 
 import {
   SiDavinciresolve,
   SiFigma,
@@ -19,7 +20,7 @@ export interface Brand {
 }
 
 const placeholderBrands: Brand[] = Array.from(
-  { length: 20 },
+  { length:10 },
   (_, index) => ({
     name: `BRAND ${String(index + 1).padStart(2, "0")}`,
     number: String(index + 1).padStart(2, "0"),
@@ -121,29 +122,33 @@ export function Brands({
           backgroundSize: "240px 240px",
         }}
       />
+<Reveal>
+  <div className="flex flex-wrap items-end justify-between gap-5">
+    <div>
+      <p className="mono-label text-paper/50">
+        ( Selected Brands )
+      </p>
 
-      {/* Section heading */}
-      <Reveal>
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <div>
-            <p className="mono-label text-paper/50">
-              ( Selected Brands )
-            </p>
+      <div
+        id="brands-heading"
+        className="font-display mt-6 text-5xl sm:text-6xl md:text-7xl"
+      >
+        <AnimatedHeading className="inline-flex">
+          Brands
+        </AnimatedHeading>{" "}
+        <span>
+          I Worked With
+          <span className="text-signal neon-text">.</span>
+        </span>
+      </div>
+    </div>
 
-            <h2
-              id="brands-heading"
-              className="font-display mt-6 text-5xl sm:text-6xl md:text-7xl"
-            >
-              Brands I Worked With
-              <span className="text-signal neon-text">.</span>
-            </h2>
-          </div>
-
-          <p className="mono-label pb-2 text-paper/50">
-            A FEW GOOD PARTNERS
-          </p>
-        </div>
-      </Reveal>
+    <p className="mono-label pb-2 text-paper/50">
+      A FEW GOOD PARTNERS
+    </p>
+  </div>
+</Reveal>
+  
 
       {/* Brand grid */}
       <ul className="mt-10 grid grid-cols-2 border-l border-t border-paper/10 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -241,10 +246,13 @@ export function Brands({
                 ( Creative Toolkit )
               </p>
 
-              <h3 className="font-display mt-4 text-3xl tracking-tight text-paper sm:text-4xl md:text-5xl">
-                Tools Behind The Work
-                <span className="text-signal neon-text">.</span>
-              </h3>
+          <h3 className="font-display mt-4 text-3xl tracking-tight text-paper sm:text-4xl md:text-5xl">
+  <AnimatedHeading as="span" className="inline-flex">
+    Tools
+  </AnimatedHeading>{" "}
+  Behind The Work
+  <span className="text-signal neon-text">.</span>
+</h3>
             </div>
 
             <p className="mono-label text-paper/40">

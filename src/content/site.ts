@@ -42,6 +42,10 @@ export const siteConfig = {
     label: "Instagram",
     href: "https://www.instagram.com/ogingamufasa?cnvx=MXNtdzdhcHVtanZhaA==",
   },
+    {
+    label: "Linktree",
+    href: "https://linktr.ee/your-username",
+  },
 ],
   /** Services offered — factual list, no pricing. */
   services: [
