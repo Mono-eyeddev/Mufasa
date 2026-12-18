@@ -1,5 +1,6 @@
 import GridMotion from "./GridMotion";
 import { Reveal } from "./reveal";
+import { AnimatedHeading } from "@/components/site/animated-heading";
 
 const UNSPLASH_PARAMS = "auto=format&fit=crop&w=900&q=85";
 
@@ -26,14 +27,18 @@ export function BehindTheScenes() {
       aria-labelledby="behind-the-scenes-heading"
       className="band-ink overflow-hidden border-t border-paper/10 px-gutter pb-16 pt-8 text-paper"
     >
-      <Reveal>
-        <h2
-          id="behind-the-scenes-heading"
-          className="font-display mb-8 mt-6 text-5xl sm:text-6xl md:mb-12 md:text-7xl"
-        >
-          Behind the Scenes<span className="text-signal neon-text">.</span>
-        </h2>
-      </Reveal>
+   <Reveal>
+  <h2
+  id="services-heading"
+  className="font-display mb-8 mt-6 text-5xl sm:text-6xl md:mb-12 md:text-7xl"
+>
+  <AnimatedHeading as="span" className="inline-flex">
+    Behind
+  </AnimatedHeading>{" "}
+  the scenes
+  <span className="text-signal neon-text">.</span>
+</h2>
+</Reveal>
 
       {/* Moving image wall (decorative) */}
       <div

@@ -8,7 +8,6 @@ export type Discipline =
   | "graphic-design"
   | "film"
   | "branding"
-  | "campaigns";
 
 export type MediaKind = "image" | "video";
 
@@ -57,15 +56,13 @@ export const DISCIPLINES: Discipline[] = [
   "graphic-design",
   "film",
   "branding",
-  "campaigns",
 ];
 
 export const DISCIPLINE_LABEL: Record<Discipline, string> = {
   photography: "Photography",
   "graphic-design": "Graphic Design",
-  film: "Film",
+  film: "Videography",
   branding: "Branding",
-  campaigns: "Campaigns",
 };
 
 /** Numeric prefix used across the site ("01 — Photography — …"). */
@@ -74,5 +71,4 @@ export const DISCIPLINE_INDEX: Record<Discipline, string> = {
   "graphic-design": "02",
   film: "03",
   branding: "04",
-  campaigns: "05",
 };
