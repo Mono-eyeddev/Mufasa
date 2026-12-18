@@ -1,7 +1,9 @@
+
 "use client";
 
 import Image from "next/image";
 import { useState } from "react";
+import type { PointerEvent } from "react";
 import type { Media } from "@/content/types";
 import { Reveal } from "./reveal";
 import { CropMarks } from "./crop-marks";
@@ -44,6 +46,7 @@ const styles = `
       #111;
     animation: film-in 0.45s ease-out;
   }
+
   /* sprocket holes along the top and bottom, like a film strip */
   .film-panel::before,
   .film-panel::after {
@@ -52,25 +55,34 @@ const styles = `
     left: 0;
     right: 0;
     height: 8px;
-    background: repeating-linear-gradient(90deg, rgba(236,231,220,0.22) 0 12px, transparent 12px 24px);
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(236,231,220,0.22) 0 12px,
+      transparent 12px 24px
+    );
   }
+
   .film-panel::before { top: 8px; }
   .film-panel::after { bottom: 8px; }
+
   /* film grain */
   .film-grain {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
+
   @keyframes film-in {
     from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
+
   @media (prefers-reduced-motion: reduce) {
     .film-panel { animation: none; }
   }
 `;
 
 /**
- * Services — numbered rows, huge condensed type,
- * expanding on hover/tap to one factual line + related thumbnails.
+ * Services — numbered rows, expanding on hover/tap
+ * to reveal a factual description and up to three thumbnails.
  */
 export function Services({ rows }: { rows: ServiceRow[] }) {
   const [openIndex, setOpenIndex] = useState<string | null>(null);
@@ -85,21 +97,23 @@ export function Services({ rows }: { rows: ServiceRow[] }) {
 
       <Reveal>
         <p className="mono-label text-paper/50">( Services )</p>
-       <h2
-  id="services-heading"
-  className="font-display mt-3 text-5xl leading-[0.98] md:text-6xl lg:text-7xl"
->
-  What I{" "}
-  <AnimatedHeading as="span" className="inline-flex">
-    do
-  </AnimatedHeading>
-  <span className="text-signal neon-text">.</span>
-</h2>
+
+        <h2
+          id="services-heading"
+          className="font-display mt-3 text-5xl leading-[0.98] md:text-6xl lg:text-7xl"
+        >
+          What I{" "}
+          <AnimatedHeading as="span" className="inline-flex">
+            do
+          </AnimatedHeading>
+          <span className="text-signal neon-text">.</span>
+        </h2>
       </Reveal>
 
       <div className="mt-8 md:mt-10">
         {rows.map((s) => {
           const open = openIndex === s.index;
+
           return (
             <div
               key={s.index}
@@ -118,6 +132,7 @@ export function Services({ rows }: { rows: ServiceRow[] }) {
                 onClick={(e) => {
                   const mouse =
                     (e.nativeEvent as PointerEvent).pointerType === "mouse";
+
                   setOpenIndex(mouse || !open ? s.index : null);
                 }}
                 className="group flex w-full items-center justify-between gap-4 py-4 text-left md:py-5"
@@ -126,10 +141,12 @@ export function Services({ rows }: { rows: ServiceRow[] }) {
                   <span className="mono-label w-8 shrink-0 text-paper/40 transition-colors group-hover:text-signal">
                     {s.index}
                   </span>
+
                   <span className="font-display text-2xl leading-none transition-transform duration-500 group-hover:translate-x-2 sm:text-3xl md:text-4xl">
                     {s.title}
                   </span>
                 </span>
+
                 <span
                   aria-hidden="true"
                   className={`flex size-10 shrink-0 items-center justify-center rounded-full border transition-all duration-500 md:size-11 ${
@@ -154,32 +171,44 @@ export function Services({ rows }: { rows: ServiceRow[] }) {
                   aria-hidden="true"
                   className="film-grain pointer-events-none absolute inset-0 -z-10 opacity-[0.12] mix-blend-overlay"
                 />
-              <p
-  className={`max-w-[46ch] text-[15px] leading-relaxed text-paper/80 ${
-    s.thumbs.length > 0 ? "md:col-span-5" : "md:col-span-12"
-  }`}
-></p>
-                <div className="grid grid-cols-3 gap-3 md:col-span-7 md:pl-10">
-                  {s.thumbs.map((t, i) => (
-                    <div
-                      key={i}
-                      className={`relative aspect-[4/3] overflow-hidden border-4 border-[#ECE7DC] transition-transform duration-300 hover:z-10 hover:rotate-0 hover:scale-110 ${
-                        ["-rotate-3", "rotate-2", "-rotate-1"][i % 3]
-                      }`}
-                    >
-                      <Image
-                        src={t.media.src}
-                        alt={t.alt}
-                        fill
-                        sizes="(min-width: 768px) 18vw, 28vw"
-                        placeholder={t.media.blurDataURL ? "blur" : "empty"}
-                        blurDataURL={t.media.blurDataURL}
-                        className="object-cover"
-                      />
-                      <CropMarks className="opacity-60" />
-                    </div>
-                  ))}
-                </div>
+
+                <p
+                  className={`max-w-[46ch] text-[15px] leading-relaxed text-paper/80 ${
+                    s.thumbs.length > 0
+                      ? "md:col-span-5"
+                      : "md:col-span-12"
+                  }`}
+                >
+                  {s.line}
+                </p>
+
+                {s.thumbs.length > 0 && (
+                  <div className="grid grid-cols-3 gap-2 md:col-span-7 md:pl-10">
+                    {s.thumbs.slice(0, 3).map((t, i) => (
+                      <div
+                        key={`${t.media.src}-${i}`}
+                        className={`group relative aspect-[4/3] overflow-hidden border border-paper/20 transition-transform duration-300 hover:z-10 hover:scale-105 ${
+                          ["-rotate-2", "rotate-1", "-rotate-1"][i]
+                        }`}
+                      >
+                        <Image
+                          src={t.media.src}
+                          alt={t.alt}
+                          fill
+                          sizes="(min-width: 768px) 15vw, 28vw"
+                          quality={70}
+                          placeholder={
+                            t.media.blurDataURL ? "blur" : "empty"
+                          }
+                          blurDataURL={t.media.blurDataURL}
+                          className="object-cover"
+                        />
+
+                        <CropMarks className="opacity-50" />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           );

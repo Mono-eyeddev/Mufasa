@@ -395,7 +395,7 @@ export function Hero() {
               className="relative h-full w-[85%] max-w-[410px] translate-x-5 overflow-hidden md:w-[68%] md:translate-x-4 lg:translate-x-0 xl:w-[min(76%,520px)] xl:max-w-[520px] 2xl:w-[min(80%,600px)] 2xl:max-w-[600px]"
             >
               <Image
-                src="https://res.cloudinary.com/lbs3zryh/image/upload/v1793447549/mufxsa.png"
+                src="https://res.cloudinary.com/lbs3zryh/image/upload/q_auto/f_auto/v1793447549/mufxsa.png"
                 alt="Victor Oginga: MUFASA®"
                 fill
                 priority

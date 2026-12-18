@@ -97,7 +97,7 @@ export function About() {
 
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-full rounded-b-[2px] bg-bone">
                   <Image
-                    src="https://res.cloudinary.com/lbs3zryh/image/upload/v1794558042/about.jpg"
+                    src="https://res.cloudinary.com/lbs3zryh/image/upload/q_auto/f_auto/v1794558042/about.jpg"
                     alt="Victor Oginga: MUFASA"
                     fill
                     priority

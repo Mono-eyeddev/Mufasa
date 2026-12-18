@@ -198,7 +198,7 @@ export function PassageGallery({
 }) {
   const n = films.length;
   const T = TONES[tone];
-  const S = Math.max(10, n * 2);
+  const S = 6;
   const reduce = useReducedMotion();
 
   const outer = useRef<HTMLElement>(null);

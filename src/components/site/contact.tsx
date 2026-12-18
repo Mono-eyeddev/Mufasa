@@ -11,11 +11,15 @@ import ElectricBorder from "./ElectricBorder";
 import { AnimatedHeading } from "@/components/site/animated-heading";
 
 const schema = z.object({
-  name: z.string().min(2, "Add your name."),
-  email: z.string().email("That email doesn't look right."),
+  name: z.string().trim().min(2, "Add your name."),
+  email: z.string().trim().email("That email doesn't look right."),
   projectType: z.string().min(1, "Pick a project type."),
-  message: z.string().min(10, "A line or two about the project helps."),
-  company: z.string().max(0).optional(),
+  message: z
+    .string()
+    .trim()
+    .min(10, "A line or two about the project helps.")
+    .max(5000, "Please keep your message under 5,000 characters."),
+  company: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -222,12 +226,11 @@ export function Contact({ providerConfigured }: { providerConfigured: boolean })
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [serverState, setServerState] = useState<
-    | { status: "idle" }
-    | { status: "sending" }
-    | { status: "error"; message: string }
-    | { status: "sent" }
-  >({ status: "idle" });
+const [mailState, setMailState] = useState<
+  | { status: "idle" }
+  | { status: "prepared" }
+  | { status: "error"; message: string }
+>({ status: "idle" });
 
   // Scroll-linked decorative camera
   const { scrollYProgress } = useScroll({
@@ -242,46 +245,56 @@ export function Contact({ providerConfigured }: { providerConfigured: boolean })
     };
   }, []);
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<FormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: { projectType: "" },
-  });
+const {
+  register,
+  handleSubmit,
+  formState: { errors, isSubmitting },
+} = useForm<FormValues>({
+  resolver: zodResolver(schema),
+  defaultValues: {
+    projectType: "",
+    company: "",
+  },
+});
 
-  const onSubmit = async (values: FormValues) => {
-    setServerState({ status: "sending" });
+  const onSubmit = (values: FormValues) => {
+  // Basic honeypot check
+  if (values.company?.trim()) {
+    setMailState({
+      status: "error",
+      message: "Unable to prepare your message. Please use the direct email link above.",
+    });
+    return;
+  }
 
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
+  // Prepare the email subject
+  const subject = `${values.projectType} enquiry — ${values.name}`;
 
-      if (res.ok) {
-        setServerState({ status: "sent" });
-        reset();
-      } else {
-        const data = (await res.json().catch(() => ({}))) as { message?: string };
-        setServerState({
-          status: "error",
-          message:
-            data.message ??
-            "Something went wrong sending the form. Email directly instead — it reaches the same inbox.",
-        });
-      }
-    } catch {
-      setServerState({
-        status: "error",
-        message: "Network error — email directly instead, it reaches the same inbox.",
-      });
-    }
-  };
+  // Prepare the email body
+  const body = [
+    "NEW PROJECT ENQUIRY",
+    "",
+    `Name: ${values.name}`,
+    `Email: ${values.email}`,
+    `Project type: ${values.projectType}`,
+    "",
+    "MESSAGE",
+    values.message,
+    "",
+    "Sent via OGINGA® portfolio.",
+  ].join("\n");
 
+  // Build the email link
+  const mailto = `mailto:${siteConfig.email}?subject=${encodeURIComponent(
+    subject
+  )}&body=${encodeURIComponent(body)}`;
+
+  // Update the interface
+  setMailState({ status: "prepared" });
+
+  // Open the visitor's email application
+  window.location.href = mailto;
+};
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(siteConfig.email);
@@ -593,7 +606,7 @@ export function Contact({ providerConfigured }: { providerConfigured: boolean })
               <motion.div variants={fieldVariants} className="flex flex-wrap items-center gap-5 pt-2">
                 <button
                   type="submit"
-                  disabled={serverState.status === "sending"}
+                  disabled={isSubmitting}
                   className="group relative inline-flex min-h-[46px] items-center gap-3 overflow-hidden rounded-[20px] bg-paper px-6 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-signal disabled:opacity-50"
                 >
                   <span
@@ -601,7 +614,7 @@ export function Contact({ providerConfigured }: { providerConfigured: boolean })
                     className="absolute inset-0 origin-left scale-x-0 bg-signal transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none"
                   />
                   <span className="mono-label relative">
-                    {serverState.status === "sending" ? "Sending…" : "Send it"}
+                    {isSubmitting ? "Preparing…" : "Prepare email"}
                   </span>
                   <span
                     aria-hidden="true"
@@ -611,28 +624,23 @@ export function Contact({ providerConfigured }: { providerConfigured: boolean })
                   </span>
                 </button>
 
-                {serverState.status === "sent" && (
-                  <motion.p
-                    role="status"
-                    initial={reduce ? false : { opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mono-label neon-text-soft text-signal"
-                  >
-                    <CameraIcon className="mr-2 align-middle" />
-                    Sent — you&apos;ll hear back soon.
-                  </motion.p>
-                )}
+            {mailState.status === "prepared" && (
+  <motion.p
+    role="status"
+    initial={reduce ? false : { opacity: 0, y: 6 }}
+    animate={{ opacity: 1, y: 0 }}
+    className="mono-label neon-text-soft text-signal"
+  >
+    <CameraIcon className="mr-2 align-middle" />
+    Email prepared — review it and press Send in your email app.
+  </motion.p>
+)}
 
-                {(serverState.status === "error" || !providerConfigured) && (
-                  <p
-                    role={serverState.status === "error" ? "alert" : undefined}
-                    className="mono-label max-w-[42ch] text-paper/70"
-                  >
-                    {serverState.status === "error"
-                      ? serverState.message
-                      : "Form delivery isn't wired to an inbox yet — use the email address above."}
-                  </p>
-                )}
+{mailState.status === "error" && (
+  <p role="alert" className="mono-label max-w-[42ch] text-paper/70">
+    {mailState.message}
+  </p>
+)}
               </motion.div>
             </motion.form>
           </div>
