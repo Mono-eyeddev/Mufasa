@@ -54,6 +54,7 @@ export default function Footer() {
   intro={true}
   fade={0.45}
   opacity={0.75}
+  dpr={1.5}
 />
 
 </div>

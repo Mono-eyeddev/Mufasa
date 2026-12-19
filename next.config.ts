@@ -1,8 +1,7 @@
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
-
   allowedDevOrigins: [
     "192.168.0.18",
     "localhost",
@@ -25,10 +24,6 @@ const nextConfig: NextConfig = {
         pathname: "/iqflnx83/image/upload/**",
       },
     ],
-  },
-
-  typescript: {
-    ignoreBuildErrors: true,
   },
 
   reactStrictMode: false,

@@ -3,6 +3,62 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './LogoLoop.css';
 
+/**
+ * @typedef {Object} LogoImage
+ * @property {string} src
+ * @property {string} [srcSet]
+ * @property {string} [sizes]
+ * @property {number} [width]
+ * @property {number} [height]
+ * @property {string} [alt]
+ * @property {string} [title]
+ * @property {string} [href]
+ * @property {string} [hoverColor]
+ * @property {string} [ariaLabel]
+ */
+
+/**
+ * @typedef {Object} LogoNode
+ * @property {import('react').ReactNode} node
+ * @property {string} [title]
+ * @property {string} [href]
+ * @property {string} [hoverColor]
+ * @property {string} [ariaLabel]
+ * @property {string} [alt]
+ */
+
+/** @typedef {LogoImage | LogoNode} LogoItem */
+
+/**
+ * @typedef {Object} LogoLoopProps
+ * @property {LogoItem[]} logos
+ * @property {number} [speed]
+ * @property {'left' | 'right' | 'up' | 'down'} [direction]
+ * @property {string | number} [width]
+ * @property {number} [logoHeight]
+ * @property {number} [gap]
+ * @property {boolean} [pauseOnHover]
+ * @property {number} [hoverSpeed]
+ * @property {boolean} [fadeOut]
+ * @property {number} [fadeOutWidth]
+ * @property {boolean} [scaleOnHover]
+ * @property {'line' | 'wave' | 'arc' | 'orbit'} [layout]
+ * @property {number} [bend]
+ * @property {number} [focus]
+ * @property {number} [magnify]
+ * @property {number} [tiltX]
+ * @property {number} [tiltY]
+ * @property {boolean} [step]
+ * @property {number} [muted]
+ * @property {'none' | 'inline' | 'below' | 'hover'} [labels]
+ * @property {boolean} [draggable]
+ * @property {number} [scrollBoost]
+ * @property {boolean} [intro]
+ * @property {(item: LogoItem, key: string) => import('react').ReactNode} [renderItem]
+ * @property {string} [ariaLabel]
+ * @property {string} [className]
+ * @property {import('react').CSSProperties} [style]
+ */
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 const SMOOTH_TAU = 0.25;
@@ -877,8 +933,8 @@ const createEngine = (root, track, config, setLayout) => {
   return { refresh, wake, destroy, state: st };
 };
 
-export const LogoLoop = memo(
-  ({
+/** @type {import('react').FC<LogoLoopProps>} */
+const LogoLoopComponent = ({
     logos,
     speed = 120,
     direction = 'left',
@@ -1073,7 +1129,7 @@ export const LogoLoop = memo(
       .filter(Boolean)
       .join(' ');
 
-    return (
+       return (
       <div
         ref={rootRef}
         className={rootClassName}
@@ -1090,8 +1146,9 @@ export const LogoLoop = memo(
         </div>
       </div>
     );
-  }
-);
+};
+
+export const LogoLoop = memo(LogoLoopComponent);
 
 LogoLoop.displayName = 'LogoLoop';
 

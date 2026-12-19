@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReducedMotion } from "framer-motion";
-import type { Media } from "@/content/types";
+import type { Media } from "@/content/content-types";
 import { CropMarks } from "./crop-marks";
 
 /**
@@ -189,7 +189,12 @@ export function ContactSheetFrame({
     >
       <div
         className="relative w-full overflow-hidden rounded-[2px] bg-paper/5 transition-shadow duration-500 group-hover:neon-backlit"
-        style={{ aspectRatio: `${media.width} / ${media.height}` }}
+        style={{
+  aspectRatio:
+    media.width && media.height
+      ? `${media.width} / ${media.height}`
+      : "4 / 5",
+}}
       >
         <Image
           src={media.src}

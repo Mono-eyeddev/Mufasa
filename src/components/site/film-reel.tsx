@@ -890,7 +890,10 @@ function ContactSheetTile({
   priority: boolean;
 }) {
   const { media, frameNo } = frame;
-  const wide = media.width / media.height > 1.35;
+  const wide =
+  media.width && media.height
+    ? media.width / media.height > 1.35
+    : false;
 
   return (
     <div className={wide ? "col-span-2" : ""}>
