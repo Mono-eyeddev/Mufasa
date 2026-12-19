@@ -127,6 +127,34 @@ const project = (shape, px, py) => {
   return found;
 };
 
+/**
+ * @typedef {Object} StarBorderProps
+ * @property {string} [id]
+ * @property {() => void} [onClick]
+ * @property {React.ElementType} [as]
+ * @property {React.ReactNode} [children]
+ * @property {string} [className]
+ * @property {React.CSSProperties} [style]
+ * @property {string} [color]
+ * @property {string} [trailColor]
+ * @property {number} [duration]
+ * @property {number} [thickness]
+ * @property {number} [radius]
+ * @property {number} [trailLength]
+ * @property {number} [stars]
+ * @property {number} [glow]
+ * @property {boolean} [sparkle]
+ * @property {'clockwise' | 'counterclockwise'} [direction]
+ * @property {'lap' | 'brighten' | 'reveal' | 'none'} [hover]
+ * @property {boolean} [clickPulse]
+ * @property {'dark' | 'light'} [theme]
+ * @property {string} [backgroundColor]
+ * @property {string} [textColor]
+ * @property {string} [borderColor]
+ * @property {React.ButtonHTMLAttributes<HTMLButtonElement>} [rest]
+ */
+
+/** @param {StarBorderProps} props */
 const StarBorder = ({
   as: Component = 'button',
   children,

@@ -3,14 +3,18 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import type { PointerEvent } from "react";
 import type { Media } from "@/content/types";
 import { Reveal } from "./reveal";
 import { CropMarks } from "./crop-marks";
 import { AnimatedHeading } from "@/components/site/animated-heading";
 
+type ServiceMedia = Pick<
+  Media,
+  "kind" | "src" | "alt" | "blurDataURL"
+>;
+
 interface ServiceThumb {
-  media: Media;
+  media: ServiceMedia;
   alt: string;
 }
 
@@ -129,12 +133,13 @@ export function Services({ rows }: { rows: ServiceRow[] }) {
                 onPointerEnter={(e) => {
                   if (e.pointerType === "mouse") setOpenIndex(s.index);
                 }}
-                onClick={(e) => {
-                  const mouse =
-                    (e.nativeEvent as PointerEvent).pointerType === "mouse";
+              onClick={() => {
+  const mouse = window.matchMedia(
+    "(hover: hover) and (pointer: fine)"
+  ).matches;
 
-                  setOpenIndex(mouse || !open ? s.index : null);
-                }}
+  setOpenIndex(mouse || !open ? s.index : null);
+}}
                 className="group flex w-full items-center justify-between gap-4 py-4 text-left md:py-5"
               >
                 <span className="flex items-baseline gap-4 md:gap-8">

@@ -8,8 +8,16 @@ gsap.registerPlugin(ScrollTrigger);
 
 const ORANGE = "#FD802E";
 const CLOUD = "https://res.cloudinary.com/iqflnx83/image/upload";
+type ManifestoFrame = {
+  src?: string;
+  ratio?: string;
+  width?: number;
+  height?: number;
+  alt?: string;
+  label?: string;
+};
 
-const PLACEHOLDERS = [
+const PLACEHOLDERS: ManifestoFrame[] = [
   { src: `${CLOUD}/v1794316885/_MG_1051_result.webp`, ratio: "3 / 4", alt: "MUFASA photography" },
   { src: `${CLOUD}/f_auto,q_auto/v1794316492/front.png`, ratio: "3 / 2", alt: "MUFASA creative work" },
   { src: `${CLOUD}/f_auto,q_auto/_MG_7463_result.webp`, ratio: "4 / 5", alt: "MUFASA portrait photography" },
@@ -61,7 +69,13 @@ const METEORS = [
   ["70%", "-3%", "7s"],
 ];
 
-export function Manifesto({ lenses = [], frames }) {
+export function Manifesto({
+  lenses = [],
+  frames = [],
+}: {
+  lenses?: unknown[];
+  frames?: ManifestoFrame[];
+}) {
   const root = useRef(null);
   const track = useRef(null);
 
@@ -153,7 +167,11 @@ export function Manifesto({ lenses = [], frames }) {
               className="mr-5 shrink-0 overflow-hidden rounded-2xl border border-[#ECE7DC]/10 bg-[#233D4C]"
               style={{
                 height: "clamp(180px, 34vh, 340px)",
-                aspectRatio: frame.ratio || `${frame.width}/${frame.height}`,
+                aspectRatio:
+  frame.ratio ||
+  (frame.width && frame.height
+    ? `${frame.width}/${frame.height}`
+    : "4 / 5"),
               }}
             >
               {frame.src ? (

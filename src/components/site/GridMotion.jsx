@@ -63,7 +63,33 @@ const Tile = ({ tile }) => (
     {tile.kind === 'node' && tile.node}
   </div>
 );
+/**
+ * @typedef {string | number | boolean | null | undefined | import('react').ReactElement | { src: string; alt?: string }} GridMotionItem
+ */
 
+/**
+ * @typedef {Object} GridMotionProps
+ * @property {GridMotionItem[]} [items]
+ * @property {number} [rows]
+ * @property {number} [aspectRatio]
+ * @property {number} [gap]
+ * @property {number} [radius]
+ * @property {number} [angle]
+ * @property {number} [tilt]
+ * @property {number} [speed]
+ * @property {'alternate' | 'left' | 'right'} [direction]
+ * @property {number} [parallax]
+ * @property {number} [spotlight]
+ * @property {number} [dim]
+ * @property {boolean} [grayscale]
+ * @property {number} [fade]
+ * @property {string} [tileColor]
+ * @property {string} [textColor]
+ * @property {'dark' | 'light'} [theme]
+ * @property {string} [className]
+ * @property {import('react').CSSProperties} [style]
+ */
+/** @param {GridMotionProps} props */
 const GridMotion = ({
   items = [],
   rows = 4,

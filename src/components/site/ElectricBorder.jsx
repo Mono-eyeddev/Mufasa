@@ -385,6 +385,31 @@ const nearestOn = (path, x, y) => {
   return y < 0 ? 4 * quarter - t : 2 * quarter + t;
 };
 
+/**
+ * @typedef {Object} ElectricBorderProps
+ * @property {import('react').ReactNode} [children]
+ * @property {string} [color]
+ * @property {string} [glowColor]
+ * @property {number} [speed]
+ * @property {number} [chaos]
+ * @property {number} [spread]
+ * @property {number} [thickness]
+ * @property {number} [strands]
+ * @property {number} [glow]
+ * @property {number} [intensity]
+ * @property {number} [arcs]
+ * @property {number} [flicker]
+ * @property {number} [borderRadius]
+ * @property {number} [offset]
+ * @property {boolean} [active]
+ * @property {boolean} [intro]
+ * @property {boolean} [interactive]
+ * @property {number} [cursorRadius]
+ * @property {'dark' | 'light'} [theme]
+ * @property {string} [className]
+ * @property {import('react').CSSProperties} [style]
+ */
+/** @param {ElectricBorderProps} props */
 const ElectricBorder = ({
   children,
   color = '#7df9ff',

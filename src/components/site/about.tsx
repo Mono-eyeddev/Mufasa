@@ -61,6 +61,7 @@ export function About() {
           className="pointer-events-none absolute inset-0 z-0 opacity-75"
         >
           <DotField
+           style={{}}
             gradientFrom="#FD802E"
             gradientTo="#ECE7DC"
             dotRadius={1.1}
