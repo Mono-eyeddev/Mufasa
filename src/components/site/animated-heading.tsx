@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement, useEffect, useRef, useState } from "react";
-import * as THREE from "three";
+import type * as THREE from "three";
 
 /* =========================================================
    SETTINGS: tweak these
@@ -329,9 +329,25 @@ export function AnimatedHeading({
     let disposed = false;
     let cleanup: (() => void) | undefined;
 
-    (async () => {
-      const cs = getComputedStyle(root);
-      const fontPx = parseFloat(cs.fontSize) || 16;
+      (async () => {
+  // Load Three.js only when this heading approaches the viewport.
+  let THREE: typeof import("three");
+
+  try {
+    THREE = await import("three");
+  } catch (error) {
+    console.error("Failed to load Three.js:", error);
+
+    if (!disposed) setFailed(true);
+    return;
+  }
+
+  // Prevent initialising WebGL if this heading is no longer active.
+  if (disposed) return;
+
+  const cs = getComputedStyle(root);
+  const fontPx = parseFloat(cs.fontSize) || 16;
+  
       const font = {
         family: cs.fontFamily,
         weight: cs.fontWeight,

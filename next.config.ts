@@ -1,17 +1,14 @@
-
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: [
-    "192.168.0.18",
-    "localhost",
-  ],
+  allowedDevOrigins: ["192.168.0.18", "localhost"],
 
   turbopack: {
     root: process.cwd(),
   },
 
   images: {
+    qualities: [70, 75],
     remotePatterns: [
       {
         protocol: "https",

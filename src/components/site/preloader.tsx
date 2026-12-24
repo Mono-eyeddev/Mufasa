@@ -1,10 +1,22 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const KEY = "mufasa:preloaded";
-const MAX_MS = 12000;
+/** Never keep a visitor waiting longer than this, even if something fails to load. */
+const MAX_MS = 8000;
+/** Time for the car to drive off and the screen to wipe away. */
+const EXIT_MS = 1300;
+
+/** What must be ready before the site is revealed. Add more promises here if needed. */
+function criticalAssets(): Promise<unknown>[] {
+  const portrait = document.querySelector<HTMLImageElement>("#home img");
+  return [
+    document.fonts.ready,
+    // Pages without the hero have nothing to wait for
+    portrait ? portrait.decode().catch(() => {}) : Promise.resolve(),
+  ];
+}
 
 // [side, offset, top, size]
 const STARS: ["l" | "r", number, number, number][] = [
@@ -41,7 +53,8 @@ export function Preloader({
   tone?: "mufasa" | "synthwave";
 }) {
   const [phase, setPhase] = useState<"show" | "exit" | "gone">("show");
-  const [pct, setPct] = useState(0);
+  // The counter is written straight to the page, so the scene never re-renders
+  const counterRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     if (oncePerSession) {
@@ -56,76 +69,67 @@ export function Preloader({
     }
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const minMs = reduce ? 400 : minDuration;
+    const duration = reduce ? 400 : minDuration;
 
     const html = document.documentElement;
     const prevOverflow = html.style.overflow;
     html.style.overflow = "hidden";
 
-    const t0 = performance.now();
-
-    let loaded = document.readyState === "complete";
+    const start = performance.now();
+    let previous = start;
     let shown = 0;
-    let last = -1;
+    let ready = false;
     let raf = 0;
     let timer = 0;
     let finished = false;
+    let cancelled = false;
 
-    const onLoad = () => {
-      loaded = true;
+    Promise.all(criticalAssets()).then(() => {
+      if (!cancelled) ready = true;
+    });
+
+    const paint = (value: number) => {
+      if (counterRef.current) {
+        counterRef.current.textContent = String(Math.floor(value * 100)).padStart(3, "0");
+      }
     };
 
-    window.addEventListener("load", onLoad);
-
     const finish = () => {
-      if (finished) return;
-
       finished = true;
-      setPct(100);
+      paint(1);
       html.style.overflow = prevOverflow;
-
       try {
         sessionStorage.setItem(KEY, "1");
       } catch {
         // Storage unavailable
       }
-
       setPhase("exit");
-      timer = window.setTimeout(() => setPhase("gone"), 900);
+      timer = window.setTimeout(() => setPhase("gone"), reduce ? 50 : EXIT_MS);
     };
 
     const tick = (now: number) => {
-      const elapsed = now - t0;
-      const byTime = Math.min(100, (elapsed / minMs) * 100);
-      const target = Math.min(byTime, loaded ? 100 : 90);
+      const elapsed = Math.max(0, now - start);
+      const delta = Math.max(0, now - previous);
+      previous = now;
 
-      shown += (target - shown) * 0.12;
+      // Follow the clock, but hold at 90% until everything is ready
+      const time = Math.min(1, elapsed / duration);
+      const target = Math.min(1 - (1 - time) ** 2, ready ? 1 : 0.9);
+      // Same smoothness on 60Hz and 120Hz screens
+      shown += (target - shown) * (1 - Math.exp(-delta / 150));
+      paint(shown);
 
-      const value = Math.min(99, Math.round(shown));
-
-      if (value !== last) {
-        last = value;
-        setPct(value);
-      }
-
-      if ((loaded && elapsed >= minMs && shown > 98) || elapsed > MAX_MS) {
-        finish();
-        return;
-      }
-
-      raf = requestAnimationFrame(tick);
+      if ((ready && elapsed >= duration && shown > 0.99) || elapsed >= MAX_MS) finish();
+      else raf = requestAnimationFrame(tick);
     };
 
     raf = requestAnimationFrame(tick);
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(raf);
       window.clearTimeout(timer);
-      window.removeEventListener("load", onLoad);
-
-      if (!finished) {
-        html.style.overflow = prevOverflow;
-      }
+      if (!finished) html.style.overflow = prevOverflow;
     };
   }, [minDuration, oncePerSession]);
 
@@ -136,8 +140,7 @@ export function Preloader({
       className={`pl-root${phase === "exit" ? " pl-exit" : ""}`}
       data-tone={tone}
       role="status"
-      aria-live="polite"
-      aria-label={`Loading ${pct}%`}
+      aria-label="Loading"
     >
       <style>{CSS}</style>
       <noscript>
@@ -145,23 +148,13 @@ export function Preloader({
       </noscript>
 
       <p className="pl-label pl-tl-label font-display">Buckle up</p>
-      <p className="pl-label pl-tr-label mono-label">
-       lets take a ride
-      </p>
+      <p className="pl-label pl-tr-label mono-label">lets take a ride</p>
 
       <div className="pl-stage" aria-hidden="true">
         <div className="pl-scene">
           <div className="pl-stars">
             {STARS.map(([side, x, y, s], i) => (
-              <i
-                key={i}
-                style={{
-                  [side === "l" ? "left" : "right"]: x,
-                  top: y,
-                  width: s,
-                  height: s,
-                }}
-              />
+              <i key={i} style={{ [side === "l" ? "left" : "right"]: x, top: y, width: s, height: s }} />
             ))}
           </div>
 
@@ -172,10 +165,10 @@ export function Preloader({
                 key={i}
                 className="pl-stripe"
                 style={{
-                  ["--t0" as string]: `${t0}px`,
-                  ["--h0" as string]: `${h0}px`,
-                  ["--t1" as string]: `${t1}px`,
-                  ["--h1" as string]: `${h1}px`,
+                  top: t0,
+                  height: h1,
+                  ["--from" as string]: h0 / h1,
+                  ["--move" as string]: `${t1 - t0}px`,
                 }}
               />
             ))}
@@ -187,10 +180,7 @@ export function Preloader({
           {(["a", "b"] as const).map((k) => (
             <div key={k} className={`pl-tree pl-tree-${k}`}>
               <svg viewBox="0 0 100 150" width="100%" height="100%">
-                <path
-                  d="M50 4 72 44H61L82 80H68L92 120H56V146H44V120H8L32 80H18L39 44H28Z"
-                  fill="currentColor"
-                />
+                <path d="M50 4 72 44H61L82 80H68L92 120H56V146H44V120H8L32 80H18L39 44H28Z" fill="currentColor" />
               </svg>
             </div>
           ))}
@@ -201,7 +191,6 @@ export function Preloader({
           <div className="pl-side pl-side-l">
             <div className="pl-grid" style={{ ["--rz" as string]: "10deg" }} />
           </div>
-
           <div className="pl-side pl-side-r">
             <div className="pl-grid" style={{ ["--rz" as string]: "-10deg" }} />
           </div>
@@ -209,10 +198,7 @@ export function Preloader({
           <div className="pl-road">
             <div className="pl-lines">
               {Array.from({ length: 8 }, (_, i) => (
-                <div
-                  key={i}
-                  className={i === 0 ? "pl-line pl-line0" : "pl-line"}
-                />
+                <div key={i} className={i === 0 ? "pl-line pl-line0" : "pl-line"} />
               ))}
             </div>
           </div>
@@ -228,11 +214,9 @@ export function Preloader({
                 <div />
                 <TailLight side={1} />
               </div>
-
               <div className="pl-logo" />
               <div className="pl-window" />
               <div className="pl-sunref" />
-
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className={`pl-stripe-light pl-sl${i}`} />
               ))}
@@ -242,16 +226,13 @@ export function Preloader({
               <div className="pl-bumper0" />
               <div className="pl-bumper1" />
               <div className="pl-bumper2" />
-
               <div className="pl-bumper3">
                 {Array.from({ length: 8 }, (_, i) => (
                   <div key={i} />
                 ))}
               </div>
-
               <div className="pl-exhaust pl-ex0" />
               <div className="pl-exhaust pl-ex1" />
-
               <div className="pl-plate">OGINGA</div>
             </div>
           </div>
@@ -262,9 +243,7 @@ export function Preloader({
       </div>
 
       <p className="pl-label pl-bl-label mono-label">LOADING</p>
-      <p className="pl-label pl-br-label font-display">
-        {String(pct).padStart(3, "0")}
-      </p>
+      <p ref={counterRef} className="pl-label pl-br-label font-display">000</p>
     </div>
   );
 }
@@ -273,7 +252,7 @@ const CSS = `
 .pl-root{--pl-bg:#080808;--pl-ink:#ECE7DC;--pl-accent:#FD802E;--pl-sky:#17110f;--pl-sun:#FD802E;--pl-fog:rgba(253,128,46,.55);--pl-fog2:rgba(253,128,46,.2);--pl-land:#0c0908;--pl-grid:#FD802E;--pl-line:#ECE7DC;--pl-sil:#0a0706;--pl-tail:#ff2a1a;
 position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--pl-bg);color:var(--pl-ink);clip-path:inset(0 0 0 0);transition:clip-path .85s cubic-bezier(.76,0,.24,1)}
 .pl-root[data-tone="synthwave"]{--pl-bg:#131313;--pl-ink:#fff;--pl-accent:#2afce0;--pl-sky:#2e0d3f;--pl-sun:#fbe54f;--pl-fog:#b811c6;--pl-fog2:#b711c63f;--pl-land:#120b12;--pl-grid:#2afce0;--pl-line:#fcff1a;--pl-sil:#190a21}
-.pl-root.pl-exit{clip-path:inset(0 0 100% 0);pointer-events:none}
+.pl-root.pl-exit{clip-path:inset(0 0 100% 0);pointer-events:none;transition-delay:.4s}
 .pl-label{position:absolute;margin:0;font-size:11px;letter-spacing:.3em}
 .pl-tl-label{top:24px;left:24px;font-size:18px;letter-spacing:0;font-weight:700}
 .pl-tr-label{top:28px;right:24px;opacity:.6}
@@ -288,8 +267,8 @@ position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:v
 .pl-stars i{position:absolute;background:#fff;border-radius:50%}
 .pl-sun{overflow:hidden;width:120px;height:120px;position:absolute;top:50%;left:50%;transform:translate(-50%,-70%)}
 .pl-ball{width:120px;height:120px;border-radius:50%;background:var(--pl-sun)}
-.pl-stripe{position:absolute;left:0;width:100%;background:var(--pl-sky);top:var(--t0);height:var(--h0);animation:pl-stripe 1s linear infinite}
-@keyframes pl-stripe{0%{top:var(--t0);height:var(--h0)}99%{top:var(--t1);height:var(--h1)}100%{top:var(--t0);height:var(--h0)}}
+.pl-stripe{position:absolute;left:0;width:100%;background:var(--pl-sky);transform-origin:top;animation:pl-stripe 1s linear infinite}
+@keyframes pl-stripe{from{transform:translateY(0) scaleY(var(--from))}to{transform:translateY(var(--move)) scaleY(1)}}
 .pl-hill{position:absolute;top:62px;width:92px;height:78px;background:var(--pl-sil);clip-path:polygon(0 100%,14% 62%,28% 74%,52% 8%,70% 48%,84% 34%,100% 100%)}
 .pl-hill-r{right:34px}.pl-hill-l{left:34px;transform:scaleX(-1)}
 .pl-tree{position:absolute;width:120px;height:120px;bottom:65px;color:var(--pl-sil);transform-origin:50% 70%}
@@ -307,40 +286,14 @@ position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:v
 .pl-road{perspective:800px;position:absolute;left:50%;transform:translateX(-50%);bottom:-425px;width:6px;height:1000px}
 .pl-lines{transform:rotateX(85deg);transform-origin:center;display:grid;grid-template-rows:repeat(8,1fr);row-gap:30px;width:100%;height:100%;box-shadow:0 10px 20px rgba(252,255,26,.2)}
 .pl-line{border-radius:20px;background:var(--pl-line);animation:pl-line .5s linear infinite}
-.pl-line0{animation-name:pl-line0}
+.pl-line0{transform-origin:top;animation-name:pl-line0}
 @keyframes pl-line{to{transform:translateY(130px)}}
-@keyframes pl-line0{0%{height:0}100%{transform:translateY(130px);height:100%}}
-
-.pl-car{
-position:absolute;
-display:grid;
-grid-template-rows:repeat(3,1fr);
-height:50%;
-width:55%;
-left:50%;
-bottom:-120px;
-transform:translateX(-50%) scale(.65);
-transform-origin:center bottom;
-opacity:0;
-animation:pl-car-drive 7s ease-in-out infinite;
-will-change:transform,bottom,opacity;
-}
-
-@keyframes pl-car-drive{
-0%{bottom:-120px;transform:translateX(-50%) scale(.65);opacity:0}
-12%{bottom:0;transform:translateX(-50%) scale(1);opacity:1}
-20%{bottom:0;transform:translateX(-50%) scale(1);opacity:1}
-23%{transform:translateX(calc(-50% - 1px)) translateY(-1px) scale(1.015)}
-26%{transform:translateX(calc(-50% + 1px)) translateY(1px) scale(1.025)}
-29%{transform:translateX(calc(-50% - 1px)) translateY(-1px) scale(1.015)}
-32%{transform:translateX(-50%) translateY(0) scale(1)}
-38%{bottom:0;transform:translateX(-50%) scale(1);opacity:1}
-65%{bottom:100px;transform:translateX(-50%) scale(.55);opacity:1}
-78%{bottom:170px;transform:translateX(-50%) scale(.18);opacity:.65}
-88%{bottom:220px;transform:translateX(-50%) scale(.04);opacity:0}
-100%{bottom:-120px;transform:translateX(-50%) scale(.65);opacity:0}
-}
-
+@keyframes pl-line0{from{transform:translateY(0) scaleY(0)}to{transform:translateY(130px) scaleY(1)}}
+.pl-car{position:absolute;display:grid;grid-template-rows:repeat(3,1fr);height:50%;width:55%;left:50%;bottom:28px;transform:translateX(-50%);transform-origin:center bottom;will-change:transform,opacity;animation:pl-arrive .9s cubic-bezier(.22,1,.36,1) both,pl-idle .24s 1s linear infinite}
+.pl-exit .pl-car{animation:pl-leave .7s cubic-bezier(.55,0,.75,.4) forwards}
+@keyframes pl-arrive{from{transform:translate(-50%,120px) scale(.65);opacity:0}to{transform:translate(-50%,0) scale(1);opacity:1}}
+@keyframes pl-idle{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-.8px)}}
+@keyframes pl-leave{from{transform:translate(-50%,0) scale(1);opacity:1}to{transform:translate(-50%,-220px) scale(.04);opacity:0}}
 .pl-sec{position:relative;perspective:800px}
 .pl-lights-sec{z-index:2}
 .pl-lights0{position:absolute;width:123px;height:5px;background:rgb(115,115,115);left:50%;transform:translate(-50%);bottom:-1px}
@@ -369,27 +322,8 @@ will-change:transform,bottom,opacity;
 .pl-exhaust{position:absolute;width:10px;height:10px;background:#000;border-radius:50%;bottom:10px}
 .pl-ex0{left:25%}.pl-ex1{right:25%}
 .pl-exhaust::before{content:"";position:absolute;left:50%;top:70%;transform:translate(-50%,-50%);width:7px;height:9px;background:gray;border-radius:30%;bottom:8px}
-
-.pl-plate{
-position:absolute;
-z-index:5;
-left:50%;
-bottom:1px;
-transform:translateX(-50%);
-width:48px;
-height:11px;
-line-height:11px;
-text-align:center;
-border-radius:2px;
-background:#f5c518;
-color:#111;
-border:1px solid #111;
-font:900 7px/11px "Arial Black",Verdana,sans-serif;
-letter-spacing:1px;
-box-shadow:0 0 5px rgba(245,197,24,.35);
-}
-
+.pl-plate{position:absolute;z-index:5;left:50%;bottom:1px;transform:translateX(-50%);width:62px;height:14px;line-height:14px;text-align:center;border-radius:2px;background:#f5c518;color:#111;border:1px solid #111;font:900 9px/14px "Arial Black",Verdana,sans-serif;letter-spacing:1px;box-shadow:0 0 5px rgba(245,197,24,.35)}
 .pl-cutout{position:absolute;width:100%;height:100%;overflow:hidden;pointer-events:none}
 .pl-cutout::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:260px;height:225px;border-radius:20px;box-shadow:0 0 0 1000px var(--pl-bg)}
-@media (prefers-reduced-motion:reduce){.pl-root *{animation:none!important}.pl-root{transition-duration:.01s}}
+@media (prefers-reduced-motion:reduce){.pl-root *{animation:none!important}.pl-root{transition-duration:.01s;transition-delay:0s}}
 `;

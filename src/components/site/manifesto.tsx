@@ -18,7 +18,7 @@ type ManifestoFrame = {
 };
 
 const PLACEHOLDERS: ManifestoFrame[] = [
-  { src: `${CLOUD}/v1794316885/_MG_1051_result.webp`, ratio: "3 / 4", alt: "MUFASA photography" },
+  { src: `${CLOUD}/f_auto,q_auto/v1794316885/_MG_1051_result.webp`, ratio: "3 / 4", alt: "MUFASA photography" },
   { src: `${CLOUD}/f_auto,q_auto/v1794316492/front.png`, ratio: "3 / 2", alt: "MUFASA creative work" },
   { src: `${CLOUD}/f_auto,q_auto/_MG_7463_result.webp`, ratio: "4 / 5", alt: "MUFASA portrait photography" },
   { src: `${CLOUD}/f_auto,q_auto/v1794316688/bag.png`, ratio: "16 / 10", alt: "MUFASA visual storytelling" },
