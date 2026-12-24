@@ -419,6 +419,55 @@ export const photographyCategories: PhotographyCategory[] = [
   },
 ],
      },
+     
     ],
   },
+  {
+  slug: "weddings",
+  title: "Weddings",
+  collections: [
+    {
+      slug: "Cliff-and-Alice",
+      title: "Cliff & Alice",
+      cover: {
+        src: "https://res.cloudinary.com/iqflnx83/image/upload/q_auto/f_auto/v1794391313/DSC04798_result.webp",
+        alt: "Wedding celebration",
+      },
+      images: [
+        {
+          src: "https://res.cloudinary.com/iqflnx83/image/upload/q_auto/f_auto/v1794391336/DSC05450_result.webp",
+          alt: "Wedding celebration",
+        },
+        {
+          src: "https://res.cloudinary.com/iqflnx83/image/upload/q_auto/f_auto/v1794391355/DSC05666_result.webp",
+          alt: "Wedding couple portrait",
+        },
+        {
+          src: "https://res.cloudinary.com/iqflnx83/image/upload/q_auto/f_auto/v1794391334/DSC05449_result.webp",
+          alt: "Wedding ceremony",
+        },
+          {
+          src: "https://res.cloudinary.com/iqflnx83/image/upload/q_auto/f_auto/v1794391320/DSC04837_result.webp",
+          alt: "Wedding ceremony",
+        },
+             {
+          src: "https://res.cloudinary.com/iqflnx83/image/upload/q_auto/f_auto/v1794391309/DSC04778_result.webp",
+          alt: "Wedding ceremony",
+        },
+             {
+          src: "https://res.cloudinary.com/iqflnx83/image/upload/q_auto/f_auto/v1794391324/DSC05030_result.webp",
+          alt: "Wedding ceremony",
+        },
+             {
+          src: "https://res.cloudinary.com/iqflnx83/image/upload/q_auto/f_auto/v1794391347/DSC05600_result.webp",
+          alt: "Wedding ceremony",
+        },
+             {
+          src: "https://res.cloudinary.com/iqflnx83/image/upload/q_auto/f_auto/v1794391333/DSC05419_result.webp",
+          alt: "Wedding ceremony",
+        },
+      ],
+    },
+  ],
+},
 ];

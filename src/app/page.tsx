@@ -1,10 +1,11 @@
-
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { Hero } from "@/components/site/hero";
 import { Manifesto } from "@/components/site/manifesto";
 import { Showreel } from "@/components/site/showreel";
 import { SelectedWork } from "@/components/site/selected-work";
+import { SelectedWorkFromUrl } from "@/components/site/selected-work-from-url";
 import { Services, type ServiceRow } from "@/components/site/services";
 import { About } from "@/components/site/about";
 import { Contact } from "@/components/site/contact";
@@ -22,10 +23,7 @@ export const metadata: Metadata = {
     "Portfolio of Victor Oginga (MUFASA®) — photographer, graphic designer, filmmaker, brand-identity designer and campaign creative director.",
 };
 
-/* -----------------------------------------
-   PHOTOGRAPHY THUMBNAILS
------------------------------------------- */
-
+/* Photography thumbnails */
 const photographyThumbs: ServiceRow["thumbs"] = photographyCategories
   .flatMap((category) =>
     category.collections.flatMap((collection) => [
@@ -35,49 +33,23 @@ const photographyThumbs: ServiceRow["thumbs"] = photographyCategories
   )
   .slice(0, 3)
   .map((image) => ({
-    media: {
-      kind: "image" as const,
-      src: image.src,
-      alt: image.alt,
-    },
+    media: { kind: "image" as const, src: image.src, alt: image.alt },
     alt: image.alt,
   }));
 
-/* -----------------------------------------
-   TEMPORARY SERVICE PLACEHOLDERS
------------------------------------------- */
+/* Temporary service placeholders */
+const CLOUD = "https://res.cloudinary.com/lbs3zryh/image/upload/q_auto,f_auto";
 
 const placeholderThumbs: ServiceRow["thumbs"] = [
-  {
-    media: {
-      kind: "image",
-      src: "https://res.cloudinary.com/lbs3zryh/image/upload/q_auto,f_auto/v1797410579/y.jpg",
-      alt: "Graphic design preview",
-    },
-    alt: "Graphic design preview",
-  },
-  {
-    media: {
-      kind: "image",
-      src: "https://res.cloudinary.com/lbs3zryh/image/upload/q_auto,f_auto/v1797410578/x.jpg",
-      alt: "Videography preview",
-    },
-    alt: "Videography preview",
-  },
-  {
-    media: {
-      kind: "image",
-      src: "https://res.cloudinary.com/lbs3zryh/image/upload/q_auto,f_auto/v1797410578/w.jpg",
-      alt: "Brand identity preview",
-    },
-    alt: "Brand identity preview",
-  },
-];
+  { path: "v1797410579/y.jpg", alt: "Graphic design preview" },
+  { path: "v1797410578/x.jpg", alt: "Videography preview" },
+  { path: "v1797410578/w.jpg", alt: "Brand identity preview" },
+].map(({ path, alt }) => ({
+  media: { kind: "image" as const, src: `${CLOUD}/${path}`, alt },
+  alt,
+}));
 
-/* -----------------------------------------
-   SERVICES
------------------------------------------- */
-
+/* Services */
 const serviceRows: ServiceRow[] = [
   {
     index: "01",
@@ -111,17 +83,7 @@ const serviceRows: ServiceRow[] = [
   },
 ];
 
-/* -----------------------------------------
-   HOMEPAGE
------------------------------------------- */
-
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ discipline?: string }>;
-}) {
-  const { discipline } = await searchParams;
-
+export default function HomePage() {
   return (
     <>
       <Hero />
@@ -129,12 +91,12 @@ export default async function HomePage({
       <Showreel />
       <About />
 
-      <SelectedWork initialDiscipline={discipline ?? null} />
+      <Suspense fallback={<SelectedWork initialDiscipline={null} />}>
+        <SelectedWorkFromUrl />
+      </Suspense>
 
       <FilmReel films={passageFilms} />
-
       <Services rows={serviceRows} />
-
       <BehindTheScenes />
       <Brands />
 

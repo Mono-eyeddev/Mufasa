@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -19,6 +18,9 @@ type PassageFilm = {
 /* ───────────────────────── tokens ───────────────────────── */
 
 const ORANGE = "#FD802E";
+
+/** How fast the camera catches up with your scroll: 0.12 is floaty, 1 is instant. */
+const FOLLOW = 0.22;
 
 const TONES = {
   dark: {
@@ -63,13 +65,10 @@ type Tile = {
   rot: string;
 };
 
-const clamp = (v: number, a = 0, b = 1) =>
-  Math.min(b, Math.max(a, v));
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 const rand = (a: number, b: number, c: number) => {
-  const s =
-    Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
-
+  const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
   return s - Math.floor(s);
 };
 
@@ -83,7 +82,6 @@ function buildTiles(n: number, d: Dim, K: number): Tile[] {
   const { hw, hh, C, P, cols } = d;
   const zStart = P * 0.85 - C;
   const raw: Omit<Tile, "film">[] = [];
-
   let id = 0;
 
   for (let k = 0; k < K; k++) {
@@ -95,17 +93,13 @@ function buildTiles(n: number, d: Dim, K: number): Tile[] {
 
         let h = hh * 0.78;
         let w = h * 0.8;
-
         if (w > C * 0.78) {
           w = C * 0.78;
           h = w / 0.8;
         }
 
-        const dz =
-          (rand(k, si * 2 + r, 2) - 0.5) * (C - w) * 0.8;
-
-        const dy =
-          (rand(k, si * 2 + r, 3) - 0.5) * (hh - h) * 0.8;
+        const dz = (rand(k, si * 2 + r, 2) - 0.5) * (C - w) * 0.8;
+        const dy = (rand(k, si * 2 + r, 3) - 0.5) * (hh - h) * 0.8;
 
         raw.push({
           id: id++,
@@ -128,19 +122,13 @@ function buildTiles(n: number, d: Dim, K: number): Tile[] {
 
         let w = colW * 0.78;
         let h = w / 1.5;
-
         if (h > C * 0.78) {
           h = C * 0.78;
           w = h * 1.5;
         }
 
-        const dz =
-          (rand(k, 10 + si * 2 + c, 2) - 0.5) * (C - h) * 0.8;
-
-        const dx =
-          (rand(k, 10 + si * 2 + c, 3) - 0.5) *
-          (colW - w) *
-          0.8;
+        const dz = (rand(k, 10 + si * 2 + c, 2) - 0.5) * (C - h) * 0.8;
+        const dx = (rand(k, 10 + si * 2 + c, 3) - 0.5) * (colW - w) * 0.8;
 
         raw.push({
           id: id++,
@@ -156,23 +144,12 @@ function buildTiles(n: number, d: Dim, K: number): Tile[] {
     });
   }
 
-  return raw.map((tile, index) => ({
-    ...tile,
-    film: index % n,
-  }));
+  return raw.map((tile, index) => ({ ...tile, film: index % n }));
 }
 
-function gridBg(
-  line: string,
-  along: "x" | "y",
-  C: number,
-  across: number,
-) {
-  const vertical =
-    `linear-gradient(to right, ${line} 1px, transparent 1px)`;
-
-  const horizontal =
-    `linear-gradient(to bottom, ${line} 1px, transparent 1px)`;
+function gridBg(line: string, along: "x" | "y", C: number, across: number) {
+  const vertical = `linear-gradient(to right, ${line} 1px, transparent 1px)`;
+  const horizontal = `linear-gradient(to bottom, ${line} 1px, transparent 1px)`;
 
   return along === "x"
     ? {
@@ -214,6 +191,8 @@ export function PassageGallery({
   const mouse = useRef({ x: 0, y: 0 });
   const reduceRef = useRef(false);
   const triggerRef = useRef<HTMLElement | null>(null);
+  /** Restarts the animation loop after it has gone to sleep. */
+  const wakeRef = useRef<() => void>(() => {});
 
   const [dim, setDim] = useState<Dim | null>(null);
   const [cellStart, setCellStart] = useState(0);
@@ -222,6 +201,7 @@ export function PassageGallery({
 
   useEffect(() => {
     reduceRef.current = Boolean(reduce);
+    wakeRef.current();
   }, [reduce]);
 
   // Stable close handler: keeps Lightbox's effect from re-running (and
@@ -241,10 +221,7 @@ export function PassageGallery({
     }
   }, []);
 
-  const lightboxItems = useMemo(
-    () => films.map((film) => film.cover),
-    [films],
-  );
+  const lightboxItems = useMemo(() => films.map((film) => film.cover), [films]);
 
   // Measure the viewport-sized stage and update when its dimensions change.
   useEffect(() => {
@@ -254,7 +231,6 @@ export function PassageGallery({
     const measure = () => {
       const w = element.clientWidth;
       const h = element.clientHeight;
-
       if (!w || !h) return;
 
       const hh = h / 2;
@@ -274,30 +250,29 @@ export function PassageGallery({
 
     const observer = new ResizeObserver(measure);
     observer.observe(element);
-
     return () => observer.disconnect();
   }, []);
 
   const tiles = useMemo(
     () => (dim && n ? buildTiles(n, dim, S + 8) : []),
-    [dim, n, S],
+    [dim, n],
   );
 
-  const visible = useMemo(
-    () =>
-      tiles.filter(
-        (tile) =>
-          tile.k >= cellStart - 1 &&
-          tile.k <= cellStart + 7,
-      ),
-    [tiles, cellStart],
-  );
+  const visible = useMemo(() => {
+    // How many cells ahead can be seen before the far fade hides them
+    const ahead = dim ? Math.min(7, Math.ceil(4.5 + (0.85 * dim.P) / dim.C)) : 7;
+
+    return tiles.filter(
+      (tile) => tile.k >= cellStart - 1 && tile.k <= cellStart + ahead,
+    );
+  }, [tiles, cellStart, dim]);
 
   useEffect(() => {
     live.current = visible;
+    wakeRef.current(); // newly added photos need their opacity set
   }, [visible]);
 
-  // One animation-frame loop handles scroll, camera movement, pointer tilt and opacity.
+  // Draws frames only while something is moving, then sleeps.
   useEffect(() => {
     if (!dim || !n) return;
 
@@ -317,38 +292,32 @@ export function PassageGallery({
       raf = 0;
 
       const root = outer.current;
-      if (!root || !inView) return;
+      const view = stage.current;
+      if (!root || !view || !inView) return;
 
       const rect = root.getBoundingClientRect();
-      const total = root.offsetHeight - window.innerHeight;
-
-      const progress =
-        total > 0 ? clamp(-rect.top / total) : 0;
+      const total = root.offsetHeight - view.clientHeight;
+      const progress = total > 0 ? clamp(-rect.top / total) : 0;
 
       const target = progress * maxTravel;
       const instant = reduceRef.current;
 
-      cam = instant
-        ? target
-        : cam + (target - cam) * 0.12;
-
-      if (Math.abs(target - cam) < 0.05) {
-        cam = target;
-      }
+      cam = instant ? target : cam + (target - cam) * FOLLOW;
+      if (Math.abs(target - cam) < 0.5) cam = target;
 
       if (!instant) {
         tx += (mouse.current.x - tx) * 0.06;
         ty += (mouse.current.y - ty) * 0.06;
+        if (Math.abs(mouse.current.x - tx) < 0.002) tx = mouse.current.x;
+        if (Math.abs(mouse.current.y - ty) < 0.002) ty = mouse.current.y;
       }
 
       if (walls.current) {
-        walls.current.style.transform =
-          `translate3d(0,0,${cam % C}px)`;
+        walls.current.style.transform = `translate3d(0,0,${cam % C}px)`;
       }
 
       if (world.current) {
-        world.current.style.transform =
-          `translate3d(0,0,${cam}px)`;
+        world.current.style.transform = `translate3d(0,0,${cam}px)`;
       }
 
       if (tilt.current) {
@@ -361,18 +330,13 @@ export function PassageGallery({
         if (!element) continue;
 
         const worldZ = tile.Z + cam;
-
-        const near = clamp(
-          (P * 0.88 - worldZ) / (P * 0.38),
-        );
-
-        const far = clamp(
-          1 - (-worldZ - 3.2 * C) / (1.4 * C),
-        );
-
+        const near = clamp((P * 0.88 - worldZ) / (P * 0.38));
+        const far = clamp(1 - (-worldZ - 3.2 * C) / (1.4 * C));
         const opacity = Math.min(near, far);
 
         element.style.opacity = opacity.toFixed(3);
+        // Fully faded photos are hidden so the browser can skip drawing them
+        element.style.visibility = opacity > 0 ? "visible" : "hidden";
 
         // Interactivity is driven by a data attribute (see the button's
         // Tailwind classes) and only written when it changes, so the loop
@@ -387,19 +351,13 @@ export function PassageGallery({
       }
 
       if (bar.current) {
-        bar.current.style.transform =
-          `scaleY(${progress.toFixed(4)})`;
+        bar.current.style.transform = `scaleY(${progress.toFixed(4)})`;
       }
 
-      const frame = Math.min(
-        n,
-        Math.floor(progress * n) + 1,
-      );
+      const frame = Math.min(n, Math.floor(progress * n) + 1);
 
       if (frame !== lastFrame && counter.current) {
-        counter.current.textContent =
-          `${pad(frame)} / ${pad(n)}`;
-
+        counter.current.textContent = `${pad(frame)} / ${pad(n)}`;
         lastFrame = frame;
       }
 
@@ -410,65 +368,55 @@ export function PassageGallery({
         setCellStart(cell);
       }
 
-      raf = requestAnimationFrame(tick);
+      const moving =
+        cam !== target ||
+        (!instant && (tx !== mouse.current.x || ty !== mouse.current.y));
+
+      if (moving) raf = requestAnimationFrame(tick);
     };
+
+    const wake = () => {
+      if (!raf && inView) raf = requestAnimationFrame(tick);
+    };
+    wakeRef.current = wake;
 
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
 
-      if (inView && !raf) {
-        raf = requestAnimationFrame(tick);
-      }
-
-      if (!inView && raf) {
+      if (inView) {
+        wake();
+      } else if (raf) {
         cancelAnimationFrame(raf);
         raf = 0;
       }
     });
 
-    if (outer.current) {
-      observer.observe(outer.current);
-    }
+    if (outer.current) observer.observe(outer.current);
 
-    raf = requestAnimationFrame(tick);
+    window.addEventListener("scroll", wake, { passive: true });
+    wake();
 
     return () => {
       observer.disconnect();
-
-      if (raf) {
-        cancelAnimationFrame(raf);
-      }
+      window.removeEventListener("scroll", wake);
+      wakeRef.current = () => {};
+      if (raf) cancelAnimationFrame(raf);
     };
-  }, [dim, n, S]);
+  }, [dim, n]);
 
-  const onPointerMove = (
-    event: PointerEvent<HTMLDivElement>,
-  ) => {
-    if (
-      event.pointerType !== "mouse" ||
-      reduceRef.current ||
-      !dim
-    ) {
-      return;
-    }
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse" || reduceRef.current || !dim) return;
 
-    mouse.current.x =
-      (event.clientX / dim.w - 0.5) * 2;
-
-    mouse.current.y =
-      (event.clientY / dim.h - 0.5) * 2;
+    mouse.current.x = (event.clientX / dim.w - 0.5) * 2;
+    mouse.current.y = (event.clientY / dim.h - 0.5) * 2;
+    wakeRef.current();
   };
 
   if (!n) return null;
 
-  const active =
-    hovered !== null ? films[hovered] : null;
-
+  const active = hovered !== null ? films[hovered] : null;
   const wallLength = dim ? dim.C * 5 : 0;
-
-  const wallCenterZ = dim
-    ? dim.P * 0.85 - dim.C - wallLength / 2
-    : 0;
+  const wallCenterZ = dim ? dim.P * 0.85 - dim.C - wallLength / 2 : 0;
 
   const wallBase = {
     position: "absolute" as const,
@@ -501,19 +449,15 @@ export function PassageGallery({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
-            background:
-              `radial-gradient(ellipse 26% 32% at 50% 50%, ${T.glow}, transparent 72%)`,
+            background: `radial-gradient(ellipse 26% 32% at 50% 50%, ${T.glow}, transparent 72%)`,
           }}
         />
 
         {dim && (
           /*
-           * ROOT-CAUSE FIX: every structural wrapper in the 3D tree is
-           * pointer-events-none. These are full-viewport planes sitting at
-           * z = 0, cam % C and cam, i.e. in FRONT of almost every tile, so
-           * they were swallowing all hit-tests. Only the tile buttons opt
-           * back in (pointer-events is inherited, and auto on a descendant
-           * overrides none on an ancestor).
+           * Every structural wrapper in the 3D tree is pointer-events-none.
+           * These are full-viewport planes in front of almost every tile, so
+           * they would swallow all clicks. Only the tile buttons opt back in.
            */
           <div
             className="pointer-events-none absolute inset-0"
@@ -541,12 +485,10 @@ export function PassageGallery({
                     height: dim.hh * 2,
                     marginLeft: -wallLength / 2,
                     marginTop: -dim.hh,
-                    transform:
-                      `translate3d(${-dim.hw}px,0,${wallCenterZ}px) rotateY(90deg)`,
+                    transform: `translate3d(${-dim.hw}px,0,${wallCenterZ}px) rotateY(90deg)`,
                     ...gridBg(T.line, "x", dim.C, dim.hh),
                   }}
                 />
-
                 <div
                   style={{
                     ...wallBase,
@@ -554,12 +496,10 @@ export function PassageGallery({
                     height: dim.hh * 2,
                     marginLeft: -wallLength / 2,
                     marginTop: -dim.hh,
-                    transform:
-                      `translate3d(${dim.hw}px,0,${wallCenterZ}px) rotateY(-90deg)`,
+                    transform: `translate3d(${dim.hw}px,0,${wallCenterZ}px) rotateY(-90deg)`,
                     ...gridBg(T.line, "x", dim.C, dim.hh),
                   }}
                 />
-
                 <div
                   style={{
                     ...wallBase,
@@ -567,17 +507,10 @@ export function PassageGallery({
                     height: wallLength,
                     marginLeft: -dim.hw,
                     marginTop: -wallLength / 2,
-                    transform:
-                      `translate3d(0,${-dim.hh}px,${wallCenterZ}px) rotateX(-90deg)`,
-                    ...gridBg(
-                      T.line,
-                      "y",
-                      dim.C,
-                      (dim.hw * 2) / dim.cols,
-                    ),
+                    transform: `translate3d(0,${-dim.hh}px,${wallCenterZ}px) rotateX(-90deg)`,
+                    ...gridBg(T.line, "y", dim.C, (dim.hw * 2) / dim.cols),
                   }}
                 />
-
                 <div
                   style={{
                     ...wallBase,
@@ -585,14 +518,8 @@ export function PassageGallery({
                     height: wallLength,
                     marginLeft: -dim.hw,
                     marginTop: -wallLength / 2,
-                    transform:
-                      `translate3d(0,${dim.hh}px,${wallCenterZ}px) rotateX(90deg)`,
-                    ...gridBg(
-                      T.line,
-                      "y",
-                      dim.C,
-                      (dim.hw * 2) / dim.cols,
-                    ),
+                    transform: `translate3d(0,${dim.hh}px,${wallCenterZ}px) rotateX(90deg)`,
+                    ...gridBg(T.line, "y", dim.C, (dim.hw * 2) / dim.cols),
                   }}
                 />
               </div>
@@ -621,25 +548,13 @@ export function PassageGallery({
                         triggerRef.current = event.currentTarget;
                         setOpen(tile.film);
                       }}
-                      onPointerEnter={() =>
-                        setHovered(tile.film)
-                      }
+                      onPointerEnter={() => setHovered(tile.film)}
                       onPointerLeave={() =>
-                        setHovered((current) =>
-                          current === tile.film
-                            ? null
-                            : current,
-                        )
+                        setHovered((current) => (current === tile.film ? null : current))
                       }
-                      onFocus={() =>
-                        setHovered(tile.film)
-                      }
+                      onFocus={() => setHovered(tile.film)}
                       onBlur={() =>
-                        setHovered((current) =>
-                          current === tile.film
-                            ? null
-                            : current,
-                        )
+                        setHovered((current) => (current === tile.film ? null : current))
                       }
                       aria-label={`View ${film.title} full screen`}
                       data-live="false"
@@ -652,12 +567,12 @@ export function PassageGallery({
                         height: tile.h,
                         marginLeft: -tile.w / 2,
                         marginTop: -tile.h / 2,
-                        transform:
-                          `translate3d(${tile.X}px,${tile.Y}px,${tile.Z}px) ${tile.rot}`,
+                        transform: `translate3d(${tile.X}px,${tile.Y}px,${tile.Z}px) ${tile.rot}`,
                         opacity: 0,
+                        visibility: "hidden",
                       }}
                     >
-                      <span className="relative block h-full w-full overflow-hidden border border-[#ECE7DC]/15 bg-[#151515] shadow-[0_18px_50px_-18px_rgba(0,0,0,0.9)] transition duration-300 group-hover:scale-[1.05] group-hover:border-[#FD802E] group-hover:brightness-110 group-focus-visible:border-[#FD802E]">
+                      <span className="relative block h-full w-full overflow-hidden border border-[#ECE7DC]/15 bg-[#151515] transition duration-300 group-hover:scale-[1.05] group-hover:border-[#FD802E] group-hover:brightness-110 group-focus-visible:border-[#FD802E]">
                         <Image
                           src={film.cover.src}
                           alt={film.cover.alt}
@@ -665,19 +580,13 @@ export function PassageGallery({
                           sizes="(max-width: 768px) 40vw, 24vw"
                           quality={75}
                           className="object-cover"
-                          placeholder={
-                            film.cover.blurDataURL
-                              ? "blur"
-                              : "empty"
-                          }
+                          placeholder={film.cover.blurDataURL ? "blur" : "empty"}
                           blurDataURL={film.cover.blurDataURL}
                         />
 
                         <span className="mono-label absolute inset-x-0 bottom-0 flex justify-between gap-2 bg-gradient-to-t from-black/85 to-transparent p-2 text-[9px] tracking-[0.2em] text-[#ECE7DC] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
                           <span>{pad(tile.film + 1)}</span>
-                          <span className="truncate">
-                            {film.title}
-                          </span>
+                          <span className="truncate">{film.title}</span>
                         </span>
                       </span>
                     </button>
@@ -693,8 +602,7 @@ export function PassageGallery({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
-            background:
-              `radial-gradient(ellipse at center, transparent 55%, ${T.bg} 120%)`,
+            background: `radial-gradient(ellipse at center, transparent 55%, ${T.bg} 120%)`,
             opacity: 0.55,
           }}
         />
@@ -705,12 +613,8 @@ export function PassageGallery({
             initial={reduce ? false : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{
-              duration: 0.8,
-              ease: "easeOut",
-            }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
           >
-            
             <h2 className="font-display mt-3 text-[clamp(2.5rem,7vw,6rem)] font-bold leading-[0.9] tracking-tight">
               Passage<span style={{ color: ORANGE }}>.</span>
             </h2>
@@ -723,30 +627,17 @@ export function PassageGallery({
 
         {/* Footer and progress */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-6 p-5 md:p-8">
-          <div
-            className="min-h-[3.5rem] max-w-[60%]"
-            aria-live="polite"
-          >
+          <div className="min-h-[3.5rem] max-w-[60%]" aria-live="polite">
             {active ? (
               <>
-                <p
-                  className="mono-label text-[10px] tracking-[0.3em]"
-                  style={{ color: ORANGE }}
-                >
+                <p className="mono-label text-[10px] tracking-[0.3em]" style={{ color: ORANGE }}>
                   FRAME {pad((hovered ?? 0) + 1)} / {pad(n)}
                 </p>
-
                 <p className="font-display mt-1 text-xl font-semibold leading-tight md:text-3xl">
                   {active.title}
                 </p>
-
                 <p className="mono-label mt-1 text-[10px] tracking-[0.2em] opacity-60">
-                  {[
-                    text(active.discipline),
-                    text(active.role),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
+                  {[text(active.discipline), text(active.role)].filter(Boolean).join(" · ")}
                 </p>
               </>
             ) : (
@@ -754,7 +645,6 @@ export function PassageGallery({
                 <p className="mono-label text-[10px] tracking-[0.3em] opacity-60">
                   SCROLL TO TRAVEL
                 </p>
-
                 <p className="mono-label mt-1 text-[10px] tracking-[0.3em] opacity-40">
                   VISUAL ARCHIVE
                 </p>
@@ -763,21 +653,12 @@ export function PassageGallery({
           </div>
 
           <div className="mono-label flex items-end gap-3 text-[10px] tracking-[0.2em] opacity-70">
-            <span ref={counter}>
-              {`01 / ${pad(n)}`}
-            </span>
-
-            <span
-              className="relative block h-16 w-px overflow-hidden"
-              style={{ background: T.edge }}
-            >
+            <span ref={counter}>{`01 / ${pad(n)}`}</span>
+            <span className="relative block h-16 w-px overflow-hidden" style={{ background: T.edge }}>
               <span
                 ref={bar}
                 className="absolute inset-0 origin-top"
-                style={{
-                  background: ORANGE,
-                  transform: "scaleY(0)",
-                }}
+                style={{ background: ORANGE, transform: "scaleY(0)" }}
               />
             </span>
           </div>
@@ -804,18 +685,8 @@ export function PassageGallery({
  * Keep the original FilmReel export so the existing homepage does not need
  * import or component changes. It now renders the Passage Gallery.
  */
-export function FilmReel({
-  films,
-}: {
-  films: PassageFilm[];
-}) {
-  return (
-    <PassageGallery
-      films={films}
-      id="film-reel"
-      tone="dark"
-    />
-  );
+export function FilmReel({ films }: { films: PassageFilm[] }) {
+  return <PassageGallery films={films} id="film-reel" tone="dark" />;
 }
 
 /** Contact sheet — dense photography grid on ink. */
@@ -833,14 +704,9 @@ export function ContactSheet({
     >
       <div className="px-gutter">
         <Reveal>
-          <p className="mono-label text-paper/50">
-            ( Contact sheet )
-          </p>
+          <p className="mono-label text-paper/50">( Contact sheet )</p>
 
-          <h2
-            id="sheet-heading"
-            className="font-display mt-6 text-6xl md:text-7xl"
-          >
+          <h2 id="sheet-heading" className="font-display mt-6 text-6xl md:text-7xl">
             Every frame<span className="text-signal neon-text">.</span>
           </h2>
 
@@ -891,9 +757,7 @@ function ContactSheetTile({
 }) {
   const { media, frameNo } = frame;
   const wide =
-  media.width && media.height
-    ? media.width / media.height > 1.35
-    : false;
+    media.width && media.height ? media.width / media.height > 1.35 : false;
 
   return (
     <div className={wide ? "col-span-2" : ""}>
